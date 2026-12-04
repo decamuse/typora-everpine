@@ -2,9 +2,12 @@
    Everpine for Typora
    低饱和多彩暗色主题。正文每个层级一种颜色：一级标题亮绿，
    二级以下绿 青 紫 橙 灰绿逐级变淡；加粗暖黄、行内代码泡沫青、表头蓝。
-   界面底色由深到浅共六档：目录卡最深、正文卡略浅、代码块更深、
+   表面由深到浅：窗口底、目录卡、正文卡、嵌入面板（表格与代码块）、
+   淡染块（目录、YAML、HTML 块）、引用块、警告框、浮层。正文内的块
+   一律比正文卡亮，越亮层级越高；引用块与警告框的投影重于嵌入面板。
    表格略亮、引用块淡染、图片外圈一圈亮边框。
-   边框统一用半透明白细线，阴影分层叠加，动效统一 150ms。
+   边框统一用半透明白细线四档，阴影分嵌入面板、注记块、浮层三族，
+   动效以 150ms 为基准，按压与方向动画另设时长。
    ========================================================================== */
 
 /* stylelint-disable selector-class-pattern */
@@ -12,8 +15,8 @@
 /* stylelint-disable keyframes-name-pattern */
 
 /* --------------------------------------------------------------------------
-   字体：三款自定义字体文件位于 fonts 目录，各承担一类文字；
-   正文 SourceHanSansSC、界面 LXGWWenKai、代码 Maple Mono NF CN。
+   字体：六款自定义字体文件位于 fonts 目录，分两套方案各三类；
+   本文件启用默认方案：正文 SourceHanSansSC、界面 LXGWWenKai、代码 Maple Mono NL NF Mono CN。
    更换字体：替换 fonts 目录中的文件，同步修改对应 @font-face 的
    文件名与 font-family 名，再同步下方三类字体变量，全主题即生效
    -------------------------------------------------------------------------- */
@@ -110,7 +113,7 @@ body {
   /* 侧边栏背景（与 --ep-bg-sidebar 保持同值） */
   --side-bar-bg-color: #0e1310;
 
-  /* 基础文字颜色 */
+  /* 基础文字颜色（与 --ep-text 同值） */
   --text-color: #c9d3cc;
 
   /* 文字选区背景 */
@@ -131,8 +134,8 @@ body {
   --item-hover-bg-color: rgb(167 192 128 / 10%);
   --item-hover-text-color: #c9d3cc;
 
-  /* 界面控件文字 */
-  --control-text-color: #939f98;
+  /* 界面控件文字：常态与 secondary 同档，悬停提到正文字色 */
+  --control-text-color: #b2c1b8;
   --control-text-hover-color: #c9d3cc;
 
   /* 主按钮与主色 */
@@ -140,10 +143,11 @@ body {
   --primary-btn-border-color: #a7c080;
 
   /* markdown 语法控制字符（#、**、`` 等），与 faint 同档 */
-  --md-char-color: #77817b;
+  --md-char-color: #838e87;
 
-  /* yaml front matter 文字 */
-  --meta-content-color: #939f98;
+  /* yaml front matter 与链接 url 的文字：对正文卡 Lc 66，与着色文字
+     同一档 */
+  --meta-content-color: #b2c1b8;
 
   /* 原始块（HTML / 公式）面板底色，与代码块同色 */
   --rawblock-edit-panel-bd: var(--ep-bg-code);
@@ -160,26 +164,75 @@ body {
   /* mermaid 图表用暗色渲染 */
   --mermaid-theme: dark;
 
-  /* Everpine 表面：六档底色，由深到浅；画布、目录、正文
-     各留一级可辨亮度台阶（越高越亮）；悬停笺纸与浮层同底 */
+  /* Everpine 表面：由深到浅逐档变亮，越高越亮。画布、目录卡、正文卡
+     各留一级可辨台阶；正文卡内的块按前后排：表格、流程图与公式面板
+     在最前，靠重影与受光线，底色比正文卡亮约 5.4 个明度单位；引用块
+     与警告框是叠在正文卡上的淡染层（与浅色一致），比代码块靠前，
+     亮约 4.8 个明度单位；代码块与面板同属面，底色沿用原有取值，
+     亮约 3 个明度单位；悬停笺纸与浮层同底 */
   --ep-bg-window: #0a0d0b;
   --ep-bg-sidebar: #0e1310;
   --ep-bg-card: #121714;
   --ep-bg-raised: #171c19;
-  --ep-bg-quote: rgb(143 163 152 / 5%);
-  --ep-bg-code: #1a231d;
-  --ep-bg-popover: #1e2521;
-  --ep-bg-tip: #1e2521;
+  /* 面板：表格、流程图与公式面板的底色，是正文卡上最靠前的一层；面板
+     取平色，面板内的子面只高出一到两档：表头条带高约 4 个明度单位，
+     与浅色表头对表格底的落差相当；流程图节点高约 2.5 */
+  --ep-bg-panel: #1c221e;
+  /* 引用块：叠在正文卡上的淡染层，比代码底靠前 */
+  --ep-bg-quote: rgb(143 163 152 / 7%);
+  /* 代码底：代码块与各类源码编辑区的底色，带绿味，与面板同属面 */
+  --ep-bg-code: #151e18;
+  --ep-bg-popover: #212824;
+  --ep-bg-tip: #212824;
+  /* 凹面：抬升条内的选图段与网格输入框，比所在的抬升条亮一档 */
+  --ep-bg-well: #17201a;
+  /* 菜单页是独立的全屏面板：左栏与内容区各占一档 */
+  --ep-bg-menu-sidebar: #16241b;
+  --ep-bg-menu: #0d130f;
 
-  /* Everpine 文字：faint 对目录底 4.66:1、正文卡底 4.50:1（AA 线 4.5:1） */
+  /* Everpine 文字：三级由亮到暗，按 APCA 的 Lc 定档。正文对正文卡
+     Lc 77，高于 APCA 的正文下限 75；阅读区里再没有比正文更亮的常驻
+     文字，代码块、侧栏与各类面板都取这一档。secondary 取 Lc 66，faint
+     取 Lc 60；着色文字（语法色、标签、表头字、url）与 secondary 同在
+     Lc 66。WCAG 比值在近黑底上高估可读性，同一比值在深色里明显更暗，
+     所以不按比值取。菜单页与偏好设置页同取这一组 */
   --ep-text: #c9d3cc;
-  --ep-text-secondary: #939f98;
-  --ep-text-faint: #77817b;
+  --ep-text-secondary: #b2c1b8;
+  --ep-text-faint: #a8b6ad;
+  /* 正文字色的悬停提亮档：Lc 85，只用于小字号文字的悬停态 */
+  --ep-text-bright: #d5dfd8;
   /* 完成态文字与勾选框的灰：对正文卡底 #121714 取 4.59:1，
      勾形与文字同色 */
   --ep-task-done-text: #7d817e;
   --ep-task-done-ink: #7d817e;
   --ep-comment: #8e9b92;
+  /* 深色里的着色文字按感知对比度定档，不按 WCAG 比值：WCAG 的比值在
+     近黑底上会高估可读性，同一个 4.5:1 在深色里明显更暗。这里统一用
+     APCA 的 Lc 值，与浅色主题同一角色的 Lc 对齐，正文取正文字色
+     （对正文卡 Lc 77） */
+  /* 代码块内的语法色：沿用各强调色的色相，彩度收到 30% 以内，按代码底
+     #151e18 取到同一 Lc 66（约 9.2:1），与浅色语法色的 Lc 65～71 同一
+     水平，高于 APCA 对「需要阅读的非正文内容」的 Lc 60 下限 */
+  --ep-code-green: #afc68b;
+  --ep-code-orange: #e2b59e;
+  --ep-code-blue: #8dc9c1;
+  --ep-code-foam: #8fcc9e;
+  --ep-code-purple: #efaacb;
+  --ep-code-grey: #acc4b7;
+  --ep-code-yellow: #d1bc92;
+  --ep-code-red: #f5abab;
+  /* 警告框标签色：五类对各自的框底同为 Lc 66（约 8.9:1），浅色五类
+     标签同在 Lc 71；表头字取其中的青色 */
+  --ep-label-note: #8ecac2;
+  --ep-label-tip: #b0c78b;
+  --ep-label-important: #f0abcc;
+  --ep-label-warning: #d2bd93;
+  --ep-label-caution: #f6acac;
+  /* 代码块内的注释取藕灰：色相 278°，离开代码色与行号的色相，对
+     代码底 Lc 50（6.63:1），与浅色注释同一档；行号取中性冷灰，对
+     代码底 Lc 39.5（5.14:1），与浅色行号同一档，读作刻度 */
+  --ep-comment-fence: #a89eaf;
+  --ep-lineno: #878f8d;
 
   /* Everpine 强调色：低饱和绿系为主；链接色与交互绿同值 */
   --ep-green: #a7c080;
@@ -196,6 +249,11 @@ body {
   --ep-red: #ca7a7a;
   --ep-marker-ul: #708f77;
   --ep-marker-ol: #a07d6d;
+  /* 注记块环境光：引用块取默认灰绿，警告框由各品类规则换成品类色 */
+  --ep-glow: 143 163 152;
+  /* 危险操作三态：常态取 --ep-red，悬停与按下逐档提亮 */
+  --ep-red-hover: #e8a7a7;
+  --ep-red-active: #efb5b5;
 
   /* 半透明白细线边框，由淡到浓四档 */
   --ep-line-1: rgb(255 255 255 / 6%);
@@ -216,19 +274,26 @@ body {
   --ep-radius-chip: 6px;
   --ep-radius-tip: 4px;
 
-  /* 阴影：近黑底色上硬黑线不可见，立体基底由底色阶梯与白细描边承担；
-     embed 为嵌入正文卡的块级面（表格、代码块、公式与图表面板），
-     受光双内影（顶缘 1px 亮线定受光边、其下 4px 淡光洗出受光面）
-     叠三层外影（贴地接触、大范围托举、主题绿环境光），卡面从文面
-     浮起，配方与浮层同族、各层强度低一档；块级叠层（引用、警告）
-     与图片不设投影，注记靠淡染与左条平铺表意；浮层保留最强黑影
-     与描边 */
-  --ep-shadow-embed: inset 0 1px 0 rgb(255 255 255 / 5%),
-    inset 0 4px 6px -3px rgb(255 255 255 / 3%),
-    0 1px 2px rgb(0 0 0 / 24%),
-    0 12px 28px -12px rgb(0 0 0 / 34%),
-    0 16px 36px -14px rgb(167 192 128 / 3%);
-  --ep-shadow-block: none;
+  /* 阴影：深色里的浮起感由两部分承担。顶缘 1px 受光线是受光的证据，
+     黑影加深到正文卡上可辨的程度（黑影落在近黑的卡上，低于五成读不
+     出来）。embed 为面板（表格、流程图、公式面板）专用，对应浅色的
+     重影：受光线最亮，黑影三层，贴地接触、大范围托举与远层扩散；
+     note 为注记块（引用、警告）专用：浅色里引用块与警告框是叠在正文
+     卡上的半透明层，显得比代码块靠前，深色用更亮的受光线与更深的
+     黑影表达同一前后关系；block 为代码块专用，对应浅色的中影：受光线
+     收一档，黑影两层。注记块的环境光一层写在各自的规则里，颜色取
+     该元素的 --ep-glow（token 里的 var 在 :root 处已经定值，随品类
+     变化的一层不能放进 token）；图片不设投影；浮层保留最强黑影 */
+  --ep-shadow-embed: inset 0 1px 0 rgb(255 255 255 / 13%),
+    0 1px 2px rgb(0 0 0 / 40%),
+    0 10px 24px -6px rgb(0 0 0 / 62%),
+    0 26px 52px -18px rgb(0 0 0 / 46%);
+  --ep-shadow-note: inset 0 1px 0 rgb(255 255 255 / 10%),
+    0 1px 2px rgb(0 0 0 / 36%),
+    0 10px 22px -6px rgb(0 0 0 / 54%);
+  --ep-shadow-block: inset 0 1px 0 rgb(255 255 255 / 8%),
+    0 1px 2px rgb(0 0 0 / 32%),
+    0 8px 18px -6px rgb(0 0 0 / 48%);
   --ep-shadow-pop: 0 2px 6px rgb(0 0 0 / 45%), 0 10px 28px rgb(0 0 0 / 38%);
   --ep-shadow-float: 0 0 0 1px var(--ep-line-2), 0 6px 12px -3px rgb(0 0 0 / 40%),
     0 6px 18px rgb(0 0 0 / 40%);
@@ -371,7 +436,7 @@ content::-webkit-scrollbar-track {
 
 ::selection {
   background: var(--select-text-bg-color);
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
 }
 
 /* 搜索命中两级：候选 = 亮褐 60%；选中 = 亮金实底 + 深墨字。
@@ -380,7 +445,7 @@ content::-webkit-scrollbar-track {
    Typora 会在命中上创建原生选区，下方规则将其压成透明让位 */
 .md-search-hit {
   background-color: rgb(154 113 44 / 60%);
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   box-shadow: none;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -390,7 +455,7 @@ content::-webkit-scrollbar-track {
 .md-search-select {
   color: #17120a !important;
   background-color: #d1a64a;
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
   text-shadow: none;
   -webkit-box-decoration-break: clone;
@@ -427,43 +492,209 @@ content::-webkit-scrollbar-track {
   background-color: transparent !important;
 }
 
-/* 侧栏搜索候选文件：候选行微亮，命中词暖金；选中文件与选中词再提亮 */
-.ty-search-item {
-  border-bottom: 1px solid var(--ep-line-1);
+/* 侧栏搜索结果：按文件分组。组头是文件名行（折叠箭头、加粗文件名、
+   淡色扩展名、行尾计数胶囊），其下缩进排该文件的命中行；
+   组间用发丝线分隔，组内行距由外边距承担，不画通栏底线。
+   行的底色梯子与文件列表同档：悬停 10%、键盘选中 14%、
+   当前行 20% 加左侧 3px 绿条；当前打开的文件在组头左缘挂同款
+   绿条，不整组铺底。命中词用暖金薄雾加一条金色内嵌底线，
+   当前行上的命中词换成实底金加深墨字。行文字单行截断 */
+#typora-sidebar .ty-search-item {
+  margin: 0 4px;
+  padding: 0;
+  border-bottom: 0;
 }
 
-.ty-search-item-line {
-  border-radius: 4px;
-  transition: background-color var(--ep-speed) var(--ep-ease);
+#typora-sidebar .ty-search-item + .ty-search-item {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--ep-line-1);
 }
 
-.ty-search-item-line:hover {
-  background-color: rgb(255 255 255 / 4%);
+/* 原生给当前文件的整组铺底色，这里撤掉，改用组头的绿条标记 */
+#typora-sidebar .ty-search-item.active {
+  background: transparent;
+  color: inherit;
 }
 
-.ty-search-item-line.active,
-.ty-search-item.select {
+/* 键盘选中整组时只给组头加底色 */
+#typora-sidebar .ty-search-item.select > .ty-search-item-summary {
   background-color: var(--ep-hover-green-strong);
-  outline-color: var(--ep-green);
+  border-radius: 6px;
 }
 
-.ty-file-search-match-text {
-  padding: 0 1px;
-  background-color: rgb(154 113 44 / 55%);
+#typora-sidebar .ty-search-item-summary {
+  position: relative;
+  padding: 7px 12px 3px 32px;
+  line-height: 1.35;
+}
+
+#typora-sidebar .ty-search-item.active > .ty-search-item-summary::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 5px;
+  width: 3px;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px rgb(219 188 127 / 35%);
+  background: var(--ep-green);
 }
 
-.ty-search-item-line.active .ty-file-search-match-text,
-.ty-search-item.select .ty-file-search-match-text {
+#typora-sidebar .ty-search-item-collapse-icon {
+  top: 8px;
+  left: 14px;
+  width: 16px;
+  padding: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--ep-text-faint);
+  opacity: 1;
+  transition: color var(--ep-speed) var(--ep-ease);
+}
+
+#typora-sidebar .ty-search-item-collapse-icon:hover {
+  color: var(--ep-text-secondary);
+  opacity: 1;
+}
+
+#typora-sidebar .ty-search-item-summary .file-list-item-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 0;
+  color: var(--ep-text);
+  font-family: var(--ep-font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+#typora-sidebar .ty-search-item-summary .file-list-item-file-ext-part {
+  color: var(--ep-text-faint);
+  font-weight: 400;
+}
+
+/* 命中数：行尾小胶囊，淡底次级字，等宽数字 */
+#typora-sidebar .ty-search-item-summary .file-list-item-count {
+  align-self: center;
+  min-width: 20px;
+  margin: 0 0 0 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  color: var(--ep-text-secondary);
+  font-family: var(--ep-font-ui);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#typora-sidebar .ty-search-item-summary .file-list-item-parent-loc {
+  width: auto;
+  margin-top: 1px;
+  padding-left: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ep-font-ui);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ep-text-faint);
+}
+
+#typora-sidebar .ty-search-item-matches {
+  padding: 1px 0 5px;
+}
+
+#typora-sidebar .ty-search-item-line {
+  position: relative;
+  margin: 1px 0;
+  padding: 4px 10px 4px 32px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 6px;
+  font-family: var(--ep-font-ui);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ep-text-secondary);
+  outline-color: var(--ep-green);
+  transition: background-color var(--ep-speed) var(--ep-ease),
+    color var(--ep-speed) var(--ep-ease);
+}
+
+/* 原生给行内文字片段 0.8 透明度，这里还原为 1，层级交给字色 */
+#typora-sidebar .ty-search-item-line > span {
+  opacity: 1;
+}
+
+/* 当前行左侧绿条：常驻占位，激活时浮现 */
+#typora-sidebar .ty-search-item-line::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ep-green);
+  opacity: 0;
+  transition: opacity var(--ep-speed) var(--ep-ease);
+}
+
+#typora-sidebar .ty-search-item-line-expand {
+  color: var(--ep-text-faint);
+  font-size: 12px;
+}
+
+#typora-sidebar .ty-search-item-line:hover {
+  background-color: var(--ep-hover-green);
+}
+
+#typora-sidebar .ty-search-item-line.select {
+  background-color: var(--ep-hover-green-strong);
+}
+
+#typora-sidebar .ty-search-item-line.active {
+  background-color: var(--ep-active-green);
+  color: var(--ep-text);
+}
+
+#typora-sidebar .ty-search-item-line.active::before {
+  opacity: 1;
+}
+
+#typora-sidebar .ty-file-search-match-text {
+  padding: 0 2px;
+  border-radius: 3px;
+  background-color: rgb(219 188 127 / 20%);
+  box-shadow: inset 0 -1px 0 rgb(219 188 127 / 55%);
+}
+
+#typora-sidebar .ty-search-item-line.active .ty-file-search-match-text,
+#typora-sidebar .ty-search-item.select .ty-file-search-match-text {
   color: #17120a;
   background-color: #d1a64a;
-  box-shadow: 0 0 0 1px #e6cf9a;
+  box-shadow: none;
 }
 
 /* 键盘焦点环：主题绿 */
 :focus-visible {
-  outline: 2px solid rgb(167 192 128 / 50%);
+  outline: 2px solid rgb(167 192 128 / 55%);
+  outline-offset: 2px;
+}
+
+/* Bootstrap 按钮的焦点环：Typora 自带样式在 .btn:focus 上画 5px 蓝色
+   自动环，鼠标点击后会留在按钮上。鼠标聚焦不留环，键盘聚焦改用主题
+   绿环（各处按钮自己的聚焦规则特异性更高，不受影响） */
+.btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid rgb(167 192 128 / 55%);
   outline-offset: 2px;
 }
 
@@ -507,7 +738,7 @@ content::-webkit-scrollbar-track {
   background-color: rgb(167 192 128 / 45%);
   border-radius: 8px;
   background-clip: padding-box;
-  transition: background-color 0.15s var(--ep-ease);
+  transition: background-color var(--ep-speed) var(--ep-ease);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -539,7 +770,7 @@ content::-webkit-scrollbar-thumb {
   background-color: rgb(167 192 128 / 45%);
   border-radius: 8px;
   background-clip: padding-box;
-  transition: background-color 0.15s var(--ep-ease);
+  transition: background-color var(--ep-speed) var(--ep-ease);
 }
 
 content::-webkit-scrollbar-thumb:vertical {
@@ -566,10 +797,22 @@ content::-webkit-scrollbar-thumb:vertical:active {
    鼠标进入侧栏内容区显现 45%（与正文常显档同色），悬停滑块加深到 60%；
    目录页滚在 #outline-content 自己身上（.outline-content 类自带
    overflow-y:auto），宽高归零彻底隐藏（内容少，长滑块不承载位置信息，
-   归零后条目宽出 8px，也不再在溢出临界点跳动） */
+   归零后条目宽出 8px，也不再在溢出临界点跳动）。文件页的查找结果
+   （#file-library-search-result，向上滚动进入查找后出现）与文件列表
+   同槽位宽度、同悬停加深、同收边，只有常态不同：查找结果是正在查看
+   的一批结果，滑块常显，不等鼠标进入 */
 #typora-sidebar.active-tab-files .sidebar-content::-webkit-scrollbar-thumb,
 #typora-sidebar #file-library::-webkit-scrollbar-thumb {
   background-color: transparent;
+  border-left: 2px solid transparent;
+  border-right: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* 查找结果列表的滑块常态常显，颜色取文件列表进入后的显现档；槽位
+   7px、左右内缩、悬停加深与收边同文件列表（见下方共用规则） */
+#typora-sidebar #file-library-search-result::-webkit-scrollbar-thumb {
+  background-color: rgb(167 192 128 / 45%);
   border-left: 2px solid transparent;
   border-right: 2px solid transparent;
   background-clip: padding-box;
@@ -581,7 +824,8 @@ content::-webkit-scrollbar-thumb:vertical:active {
 }
 
 #typora-sidebar.active-tab-files .sidebar-content::-webkit-scrollbar-thumb:hover,
-#typora-sidebar #file-library::-webkit-scrollbar-thumb:hover {
+#typora-sidebar #file-library::-webkit-scrollbar-thumb:hover,
+#typora-sidebar #file-library-search-result::-webkit-scrollbar-thumb:hover {
   background-color: rgb(167 192 128 / 60%);
 }
 
@@ -589,7 +833,8 @@ content::-webkit-scrollbar-thumb:vertical:active {
    胶囊，悬停视觉放宽到 5px（左右各收 1px），槽位与滑块几何不动，
    颜色只画进内区（仅纵向滑块） */
 #typora-sidebar.active-tab-files .sidebar-content::-webkit-scrollbar-thumb:hover,
-#typora-sidebar #file-library::-webkit-scrollbar-thumb:hover {
+#typora-sidebar #file-library::-webkit-scrollbar-thumb:hover,
+#typora-sidebar #file-library-search-result::-webkit-scrollbar-thumb:hover {
   border-left: 1px solid transparent;
   border-right: 1px solid transparent;
   background-clip: padding-box;
@@ -603,7 +848,8 @@ content::-webkit-scrollbar-thumb:vertical:active {
 /* 槽位整体收到 7px：比正文的 8px 细 1px，两档滑块随之都比正文细一档，
    不走透明边框内缩，宽度恒定无跳变 */
 #typora-sidebar.active-tab-files .sidebar-content::-webkit-scrollbar,
-#typora-sidebar #file-library::-webkit-scrollbar {
+#typora-sidebar #file-library::-webkit-scrollbar,
+#typora-sidebar #file-library-search-result::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
@@ -614,7 +860,8 @@ content::-webkit-scrollbar-thumb:vertical:active {
    纵向条回来、宽度收回，横条随即消失，即点击后底部闪过的绿条）；
    scrollbar-gutter 常驻预留后宽度不再抖动，横条连闪现条件一并消除 */
 #typora-sidebar.active-tab-files .sidebar-content::-webkit-scrollbar:horizontal,
-#typora-sidebar #file-library::-webkit-scrollbar:horizontal {
+#typora-sidebar #file-library::-webkit-scrollbar:horizontal,
+#typora-sidebar #file-library-search-result::-webkit-scrollbar:horizontal {
   display: none;
 }
 
@@ -713,7 +960,7 @@ content::-webkit-scrollbar-thumb:vertical:active {
   margin-top: 0.5rem;
 }
 
-/* auto_number 注入的标题编号前缀：标题同色相淡化到 60% 亮度 */
+/* auto_number 注入的标题编号前缀：标题同色相压暗一档，字重常规 */
 #write > h1::before {
   color: #7a9266;
   font-weight: normal;
@@ -789,7 +1036,7 @@ content::-webkit-scrollbar-thumb:vertical:active {
   margin-right: 0;
   padding: 12px 16px;
   font-size: 0.95rem;
-  background: rgb(255 255 255 / 4%);
+  background: rgb(255 255 255 / 3%);
   border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-block);
 }
@@ -837,7 +1084,7 @@ content::-webkit-scrollbar-thumb:vertical:active {
   height: 26px;
   padding: 0;
   /* 常态红：正文卡底 #121714 比浮层更深，同档红对比更高直接通用 */
-  color: #ca7a7a;
+  color: var(--ep-red);
   line-height: 1;
   background: transparent;
   border: 1px solid transparent;
@@ -857,7 +1104,7 @@ content::-webkit-scrollbar-thumb:vertical:active {
 
 #write .md-toc-tooltip .btn.md-delete-toc:hover,
 #write .md-toc-tooltip .btn.md-delete-toc:focus {
-  color: #e8a7a7;
+  color: var(--ep-red-hover);
   background: rgb(202 122 122 / 16%);
   border-color: rgb(202 122 122 / 26%);
   outline: none;
@@ -873,7 +1120,7 @@ content::-webkit-scrollbar-thumb:vertical:active {
 }
 
 #write .md-toc:focus {
-  border-color: rgb(167 192 128 / 30%);
+  border-color: rgb(167 192 128 / 55%);
 }
 
 .md-toc-h1 .md-toc-inner {
@@ -900,7 +1147,7 @@ content::-webkit-scrollbar-thumb:vertical:active {
   color: var(--ep-grey);
 }
 
-/* 条目悬停：文字随链接色提亮并整体右移 2px，150ms 过渡；
+/* 条目悬停：条目整体右移 2px，150ms 过渡；
    条目锚点转 inline-block 使位移生效，收回时同步回弹 */
 #write .md-toc-content .md-toc-inner {
   display: inline-block;
@@ -1061,7 +1308,36 @@ blockquote > ol + p,
   transform: translate(0.12em, -0.12em);
 }
 
-/* 行内代码：泡沫青亮字 + 20% 淡底小圆角块 + 白细线描边；
+/* 链接源码态（光标移入链接后 Typora 展开成「[文字](url)」）：
+   文字、尾部箭头与 url 是一个整体，指针落在任一段上，三处同时
+   给出悬停反馈：文字转亮绿、箭头上移满亮、url 字色加深且下划线
+   转链接绿。url 平时保留次级字色，下划线为淡色细线并下移，
+   与文字分开 */
+#write .md-link[md-inline='link'] > .md-url {
+  padding: 0 1px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(147 159 152 / 45%);
+  text-underline-offset: 0.2em;
+  transition: color var(--ep-speed) var(--ep-ease),
+    text-decoration-color var(--ep-speed) var(--ep-ease);
+}
+
+#write .md-link[md-inline='link']:hover > a {
+  color: var(--ep-green-bright);
+}
+
+#write .md-link[md-inline='link']:hover > .md-url {
+  color: #c5cec8;
+  text-decoration-color: rgb(167 192 128 / 60%);
+}
+
+#write .md-link[md-inline='link']:hover > a[href^='http']::after,
+#write .md-link[md-inline='link']:hover > a[href^='//']::after {
+  opacity: 1;
+  transform: translate(0.12em, -0.12em);
+}
+
+/* 行内代码：泡沫青亮字 + 20% 淡底小圆角块 + 泡沫青细线描边；
    底部内边距为 0，修文字下沉 */
 #write code {
   padding: 2px 6px 0;
@@ -1138,6 +1414,15 @@ blockquote > ol + p,
     0 4px 10px -2px rgb(0 0 0 / 18%) !important;
 }
 
+/* 表情符号：字面中心与汉字字面中心重合。Typora 原生按西文 x 字高的
+   中点对齐，表情在中文行里偏低，所在行框也被撑高；Windows 上改为基线
+   上方 0.03em，行内盒收成 1em。macOS 与 Linux 的表情字体未经测量，
+   保持原生对齐 */
+body.os-windows .md-emoji-span::before {
+  vertical-align: 0.03em;
+  line-height: 1;
+}
+
 /* 角标脚注：身份绿系，悬停转亮绿提示可查 */
 sup.md-footnote {
   color: var(--ep-link);
@@ -1179,7 +1464,7 @@ sup.md-footnote:hover {
 }
 
 /* --------------------------------------------------------------------------
-   引用块：灰绿淡染底 + 灰绿左条，自成一类表面
+   引用块：灰绿淡染底 + 灰绿左条，不设描边，比代码块靠前的注记面
    -------------------------------------------------------------------------- */
 
 blockquote {
@@ -1190,19 +1475,24 @@ blockquote {
   border: 0 solid var(--ep-grey);
   border-left: 3px solid var(--ep-grey);
   border-radius: var(--ep-radius-block);
-  box-shadow: var(--ep-shadow-block);
+  box-shadow: var(--ep-shadow-note),
+    0 18px 40px -16px rgb(var(--ep-glow) / 18%);
 }
 
 /* --------------------------------------------------------------------------
    警告框：GitHub 结构，首行左上角图标 + 彩色标签，正文在下
-   暗底 24% 垫面 + 品类色 10% 淡染 + 55% 左条；标签显式左对齐
+   浮起注记面：品类色淡染 + 70% 左条，不设描边，带投影与环境光；
+   标签显式左对齐
    -------------------------------------------------------------------------- */
 
 .md-alert {
   margin-bottom: 1.25rem;
   padding: 12px 16px 18px;
+  border: 0 solid var(--ep-grey);
+  border-left: 3px solid var(--ep-grey);
   border-radius: var(--ep-radius-block);
-  box-shadow: var(--ep-shadow-block);
+  box-shadow: var(--ep-shadow-note),
+    0 18px 40px -16px rgb(var(--ep-glow) / 18%);
 }
 
 .md-alert-text-container {
@@ -1299,103 +1589,171 @@ blockquote {
   font-weight: 600;
 }
 
-/* 五类底色：凹面通知板 —— 24% 暗底垫到贴近目录卡的深度档
-   （卡片 #121714 上 13% 黑几乎不可见，24% 才读得出凹面），
-   品类色 10% 淡染作色相信号，左条 55%，标签字与图标同色。
-   引用框保持平铺中性染，两者自此分属两类表面：浅色中性旁注 vs
-   深色品类通知（暗色界面 callout 的通行做法：品类色低透明淡染
-   垫在主题底面上） */
+/* 五类底色：只铺品类色淡染，不垫黑层。淡染比例按品类色的亮度分别
+   取值，五类明度统一在 12.1 上下，比代码底靠前一层；左条 70%
+   （caution 取 75%），标签字与图标同色。环境光层的颜色由 --ep-glow
+   提供，各品类在此换成品类色，引用块取默认灰绿 */
 .md-alert.md-alert-note,
 .md-alert .md-alert-note {
-  background:
-    linear-gradient(rgb(127 187 179 / 10%), rgb(127 187 179 / 10%)),
-    rgb(0 0 0 / 24%);
-  border-left: 3px solid rgb(127 187 179 / 55%);
+  --ep-glow: 127 187 179;
+  background: rgb(127 187 179 / 6.4%);
+  border-left: 3px solid rgb(127 187 179 / 70%);
 }
 
 .md-alert.md-alert-note .md-alert-text-container,
 .md-alert .md-alert-note .md-alert-text-container,
 .md-alert-text-note {
-  color: var(--ep-blue);
+  color: var(--ep-label-note);
 }
 
 .md-alert.md-alert-tip,
 .md-alert .md-alert-tip {
-  background:
-    linear-gradient(rgb(167 192 128 / 10%), rgb(167 192 128 / 10%)),
-    rgb(0 0 0 / 24%);
-  border-left: 3px solid rgb(167 192 128 / 55%);
+  --ep-glow: 167 192 128;
+  background: rgb(167 192 128 / 6.1%);
+  border-left: 3px solid rgb(167 192 128 / 70%);
 }
 
 .md-alert.md-alert-tip .md-alert-text-container,
 .md-alert .md-alert-tip .md-alert-text-container,
 .md-alert-text-tip {
-  color: var(--ep-green);
+  color: var(--ep-label-tip);
 }
 
 .md-alert.md-alert-important,
 .md-alert .md-alert-important {
-  background:
-    linear-gradient(rgb(210 149 178 / 10%), rgb(210 149 178 / 10%)),
-    rgb(0 0 0 / 24%);
-  border-left: 3px solid rgb(210 149 178 / 55%);
+  --ep-glow: 210 149 178;
+  background: rgb(210 149 178 / 6.9%);
+  border-left: 3px solid rgb(210 149 178 / 70%);
 }
 
 .md-alert.md-alert-important .md-alert-text-container,
 .md-alert .md-alert-important .md-alert-text-container,
 .md-alert-text-important {
-  color: var(--ep-purple);
+  color: var(--ep-label-important);
 }
 
 .md-alert.md-alert-warning,
 .md-alert .md-alert-warning {
-  background:
-    linear-gradient(rgb(219 188 127 / 10%), rgb(219 188 127 / 10%)),
-    rgb(0 0 0 / 24%);
-  border-left: 3px solid rgb(219 188 127 / 55%);
+  --ep-glow: 219 188 127;
+  background: rgb(219 188 127 / 5.8%);
+  border-left: 3px solid rgb(219 188 127 / 70%);
 }
 
 .md-alert.md-alert-warning .md-alert-text-container,
 .md-alert .md-alert-warning .md-alert-text-container,
 .md-alert-text-warning {
-  color: var(--ep-yellow);
+  color: var(--ep-label-warning);
 }
 
 .md-alert.md-alert-caution,
 .md-alert .md-alert-caution {
-  background:
-    linear-gradient(rgb(202 122 122 / 10%), rgb(202 122 122 / 10%)),
-    rgb(0 0 0 / 24%);
-  border-left: 3px solid rgb(202 122 122 / 55%);
+  --ep-glow: 202 122 122;
+  background: rgb(202 122 122 / 8.4%);
+  border-left: 3px solid rgb(202 122 122 / 75%);
 }
 
 .md-alert.md-alert-caution .md-alert-text-container,
 .md-alert .md-alert-caution .md-alert-text-container,
 .md-alert-text-caution {
-  color: var(--ep-red);
+  color: var(--ep-label-caution);
 }
 
 /* --------------------------------------------------------------------------
-   表格：抬升亮一档 + 蓝色表头（表格专属色相），横线制，无斑马纹
+   插件 callouts：typora_plugin 的 callouts 插件把非标准类型的警告
+   （如 [!test]、[!info]）渲染成 blockquote.plugin-callout，自带一套固定
+   的浅色卡片（4px 左条、#FAFAFA 底、标题字距 1px），样式注入在主题之
+   后。这里以更高特异性接管：左条宽度、圆角与投影取主题注记块的配方，
+   标题取警告框标签的字号与字重。未登记类型是中性淡染，插件预设类型
+   按语义归入主题的五类品类色，底色、左条与标题色同该类警告框
    -------------------------------------------------------------------------- */
 
+#write blockquote.plugin-callout {
+  --callout-bg-color: var(--ep-bg-quote);
+  --callout-left-line-color: var(--ep-grey);
+  border-left: 3px solid rgb(143 163 152 / 70%);
+  border-radius: var(--ep-radius-block);
+  box-shadow: var(--ep-shadow-note);
+}
+
+#write blockquote.plugin-callout > p:first-child {
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+
+#write blockquote.plugin-callout > p:first-child::before {
+  margin-right: 1ch;
+  font-size: 0.9rem;
+}
+
+#write blockquote.plugin-callout > p:first-child > span:first-child::after {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#write blockquote.plugin-callout[callout-type='note'],
+#write blockquote.plugin-callout[callout-type='info'],
+#write blockquote.plugin-callout[callout-type='abstract'] {
+  --callout-bg-color: rgb(127 187 179 / 6.4%);
+  --callout-left-line-color: var(--ep-label-note);
+  border-left-color: rgb(127 187 179 / 70%);
+}
+
+#write blockquote.plugin-callout[callout-type='tip'],
+#write blockquote.plugin-callout[callout-type='success'] {
+  --callout-bg-color: rgb(167 192 128 / 6.1%);
+  --callout-left-line-color: var(--ep-label-tip);
+  border-left-color: rgb(167 192 128 / 70%);
+}
+
+#write blockquote.plugin-callout[callout-type='important'] {
+  --callout-bg-color: rgb(210 149 178 / 6.9%);
+  --callout-left-line-color: var(--ep-label-important);
+  border-left-color: rgb(210 149 178 / 70%);
+}
+
+#write blockquote.plugin-callout[callout-type='warning'],
+#write blockquote.plugin-callout[callout-type='bug'],
+#write blockquote.plugin-callout[callout-type='question'] {
+  --callout-bg-color: rgb(219 188 127 / 5.8%);
+  --callout-left-line-color: var(--ep-label-warning);
+  border-left-color: rgb(219 188 127 / 70%);
+}
+
+#write blockquote.plugin-callout[callout-type='caution'],
+#write blockquote.plugin-callout[callout-type='failure'] {
+  --callout-bg-color: rgb(202 122 122 / 8.4%);
+  --callout-left-line-color: var(--ep-label-caution);
+  border-left-color: rgb(202 122 122 / 75%);
+}
+
+/* --------------------------------------------------------------------------
+   表格：面板底 + 蓝色表头（表格专属色相），横线制，无斑马纹
+   -------------------------------------------------------------------------- */
+
+/* 表格是一块面板：面板层排在引用块、警告框与代码块之前，底色比正文
+   卡亮约 5.4 个明度单位，整块取平色、不铺渐变，面板内不分上下明暗；
+   四周一圈一档发丝线，黑影取重档，顶缘受光线最亮。明度、受光线与黑
+   影三者同向，对应浅色里的重投影 */
 #write table:not(.md-grid-board) {
   margin: 0.75rem 0 1.25rem;
   color: var(--ep-text);
   border-collapse: separate;
   border-spacing: 0;
-  background-color: var(--ep-bg-raised);
-  border: 1px solid var(--ep-line-2);
+  background-color: var(--ep-bg-panel);
+  border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-table);
   box-shadow: var(--ep-shadow-embed);
 }
 
+/* 表头字色取警告框标签的青色，对表头底 7.9:1（Lc 64），与语法色、
+   标签同一档；表头底是面板上一档青色淡染，比面板亮约 4 个明度单位，
+   与浅色表头对表格底的落差相当，靠它分出表头与表身 */
 #write table:not(.md-grid-board) th {
   padding: 10px 16px;
   font-weight: 600;
-  color: var(--ep-blue);
-  background-color: rgb(127 187 179 / 8%);
-  border-bottom: 1px solid rgb(127 187 179 / 20%);
+  color: var(--ep-label-note);
+  background-color: rgb(127 187 179 / 6%);
+  border-bottom: 1px solid rgb(127 187 179 / 24%);
 }
 
 #write table:not(.md-grid-board) td {
@@ -1435,11 +1793,16 @@ blockquote {
 }
 
 #write table:not(.md-grid-board) tbody tr {
-  transition: background-color 0.15s var(--ep-ease);
+  transition: background-color var(--ep-speed) var(--ep-ease);
 }
 
 #write table:not(.md-grid-board) tbody tr:hover td {
   background-color: rgb(167 192 128 / 4%);
+}
+
+/* 表格放在引用块与警告框内：外层框已带投影，内层表格不再投影，只留描边 */
+#write :is(blockquote, .md-alert) table:not(.md-grid-board) {
+  box-shadow: none;
 }
 
 /* 表格悬浮工具条：悬在表格左上缘上方，保留一圈窄缝；
@@ -1455,9 +1818,9 @@ blockquote {
   margin: -25px 0 0 0 !important;
   padding: 4px;
   font-family: var(--ep-font-body);
-  background: rgb(30 37 33 / 94%);
+  background: rgb(33 40 36 / 94%);
   border: 1px solid var(--ep-line-2);
-  border-radius: 10px;
+  border-radius: var(--ep-radius-block);
   box-shadow: 0 1px 3px rgb(0 0 0 / 26%),
     0 16px 34px -14px rgb(0 0 0 / 38%),
     0 18px 36px -14px rgb(167 192 128 / 5%),
@@ -1480,7 +1843,7 @@ blockquote {
   line-height: 1;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   cursor: pointer;
   transition: color 160ms var(--ep-ease),
     background-color 160ms var(--ep-ease),
@@ -1497,28 +1860,30 @@ blockquote {
 
 #write .ty-table-edit button:active {
   transform: translateY(0) scale(0.94);
+  /* 压掉 Bootstrap 的 .btn:active 内阴影，按压反馈只由缩放承担 */
+  box-shadow: none;
 }
 
-/* 表格工具条删除键：常态红图标提前警示（工具条底 rgb(30 37 33 / 94%)
+/* 表格工具条删除键：常态红图标提前警示（工具条底 rgb(33 40 36 / 94%)
    与菜单浮层同档，红档通用），悬停红染浮起，按压红加深 */
 #write .ty-table-edit .md-delete-table {
-  color: #ca7a7a;
+  color: var(--ep-red);
 }
 
 #write .ty-table-edit .md-delete-table:hover {
-  color: #e8a7a7;
+  color: var(--ep-red-hover);
   background: rgb(202 122 122 / 16%);
   border-color: rgb(202 122 122 / 26%);
 }
 
 #write .ty-table-edit .md-delete-table:active {
-  color: #efb5b5;
+  color: var(--ep-red-active);
   background: rgb(202 122 122 / 22%);
 }
 
 #write .ty-table-edit button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgb(167 192 128 / 30%);
+  box-shadow: 0 0 0 2px rgb(167 192 128 / 55%);
 }
 
 #write .ty-table-edit .ty-icon {
@@ -1536,7 +1901,7 @@ blockquote {
   margin: 0 2px;
   padding: 2px;
   background: rgb(255 255 255 / 3%);
-  border: 1px solid rgb(255 255 255 / 6%);
+  border: 1px solid var(--ep-line-1);
   border-radius: 7px;
 }
 
@@ -1567,6 +1932,14 @@ blockquote {
 
 #write .ty-table-edit .md-align-gp button:active {
   transform: scale(0.98);
+}
+
+/* 调整表格浮层打开期间，触发它的缩放键保持选中档（浮层是该键的
+   下一个兄弟节点），与对齐三键的选中态同款 */
+#write .ty-table-edit .md-resize-table:has(+ .md-table-resize-popover) {
+  color: var(--ep-green-bright);
+  background: rgb(167 192 128 / 16%);
+  border-color: rgb(167 192 128 / 20%);
 }
 
 /* 右侧删除与更多按钮与左侧键同排内联 */
@@ -1610,12 +1983,6 @@ blockquote {
   background: var(--ep-line-1);
 }
 
-#write .ty-table-edit .md-delete-table:hover {
-  color: var(--ep-red);
-  background: rgb(202 122 122 / 12%);
-  border-color: rgb(202 122 122 / 20%);
-}
-
 @media (prefers-reduced-motion: reduce) {
   #write .ty-table-edit button {
     transition: none;
@@ -1629,13 +1996,176 @@ body:has(#write .ty-table-edit) #typora-table-row-tracker {
   pointer-events: none !important;
 }
 
-#md-resize-grid {
-  display: block !important;
-  margin-left: 40px !important;
+/* 调整表格浮层：挂在工具条下方，让出整条工具条（其余按钮仍可点），
+   箭头对准缩放键。表面沿用上方 #write .popover 的浮层卡片。
+   Typora 给浮层写入内联的 top 与左移量，这里用 !important 改写 */
+#write .md-table-resize-popover {
+  top: 45px !important;
+  margin: 0 !important;
+  width: 184px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  font-family: var(--ep-font-ui);
+}
+
+#write .md-table-resize-popover > .arrow {
+  top: -7px;
+  left: 17px !important;
+  margin-left: -7px;
+  border-width: 7px;
+  border-bottom-color: var(--ep-line-2);
+}
+
+#write .md-table-resize-popover > .arrow::after {
+  top: 1px;
+  margin-left: -6px;
+  border-width: 6px;
+}
+
+/* 浮层打开且指针停回缩放键时不再弹出文字提示：提示卡片会盖住网格 */
+body:has(#write .md-table-resize-popover):has(#write .md-resize-table:hover) #ty-tooltip {
+  display: none;
+}
+
+#write .md-grid-board-wrap {
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: transparent;
+}
+
+#write table.md-grid-board {
+  margin: 0 auto;
+  border-spacing: 3px;
+}
+
+/* 网格三态：空位只留一圈细线；表格现有的行列铺绿染（首行即表头，
+   染得更深一档，首行的空位带一层极淡的染，标出表头所在行）；
+   悬停或键盘预选的区域用亮绿实底，盖过前两态 */
+#write .md-grid-board tr[row='1'] {
+  background: transparent;
+}
+
+#write .md-grid-board a {
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  background: transparent;
+  border: 1px solid var(--ep-line-2);
+  border-radius: 3px;
+}
+
+#write .md-grid-board tr[row='1'] a {
+  background: rgb(167 192 128 / 8%);
+}
+
+#write .md-grid-board .md-grid-ext {
+  background: rgb(167 192 128 / 42%);
+  border-color: rgb(167 192 128 / 60%);
+}
+
+#write .md-grid-board tr[row='1'] .md-grid-ext {
+  background: rgb(167 192 128 / 78%);
+  border-color: var(--ep-green);
+}
+
+#write .md-grid-board a.md-active,
+#write .md-grid-board a:hover,
+#write .md-grid-board tr[row='1'] a.md-active,
+#write .md-grid-board tr[row='1'] a:hover {
+  background: var(--ep-green-bright);
+  border-color: var(--ep-green-bright);
+}
+
+/* 列数、行数两个数字框与确定键同排，以一条细线与网格分隔 */
+#write .md-grid-board-wrap .popover-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  margin-top: 10px;
+  padding-top: 10px;
+  color: var(--ep-text-secondary);
+  font-size: 12px;
+  border-top: 1px solid var(--ep-line-1);
+  border-bottom: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+#write .md-grid-board-wrap input {
+  box-sizing: border-box;
+  width: 40px;
+  height: 26px;
+  margin: 0;
+  padding: 0 4px;
+  color: var(--ep-text);
+  font-family: var(--ep-font-ui);
+  font-size: 13px;
+  line-height: 24px;
+  text-align: center;
+  background: var(--ep-bg-well);
+  border: 1px solid var(--ep-line-2);
+  border-radius: var(--ep-radius-chip);
+  outline: none;
+  transition: background-color var(--ep-speed) var(--ep-ease),
+    border-color var(--ep-speed) var(--ep-ease),
+    box-shadow var(--ep-speed) var(--ep-ease);
+}
+
+#write .md-grid-board-wrap input:focus,
+#write .md-grid-board-wrap input:focus-visible {
+  background: var(--ep-bg-popover);
+  border-color: rgb(167 192 128 / 55%);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(167 192 128 / 10%);
+}
+
+/* 确定键：主按钮配方（品牌浅绿实底配深墨字，与偏好设置、弹窗的主按钮
+   同款）。Typora 在指针进入网格时内联隐藏此键、回到数字框时再显示；
+   display 带 !important，此键常驻，输入数字后随时可点 */
+#write #md-resize-grid {
+  display: inline-flex !important;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  margin: 0 0 0 4px;
+  padding: 0 12px;
+  color: #101a12;
+  font-family: var(--ep-font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  background: rgb(167 192 128);
+  border: 1px solid rgb(119 145 79 / 45%);
+  border-radius: var(--ep-radius-chip);
+  box-shadow: none;
+  transition: color var(--ep-speed) var(--ep-ease),
+    background-color var(--ep-speed) var(--ep-ease),
+    border-color var(--ep-speed) var(--ep-ease),
+    transform var(--ep-speed) var(--ep-ease-out);
+}
+
+#write #md-resize-grid:hover {
+  color: #0b120c;
+  background: rgb(150 175 110);
+  border-color: rgb(119 145 79 / 60%);
+}
+
+#write #md-resize-grid:active {
+  transform: scale(0.96);
+  box-shadow: none;
+}
+
+#write #md-resize-grid:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(167 192 128 / 55%);
 }
 
 /* --------------------------------------------------------------------------
-   图片：亮一圈的白细线边框 + 中等投影（六类中唯一用 13% 描边的块）
+   图片：13% 白细线边框，不设投影
    纯白 / 纯黑 / 同底色图均可识别；无悬停效果
    -------------------------------------------------------------------------- */
 
@@ -1658,7 +2188,7 @@ figure {
 }
 
 /* 图片路径输入控件：占位输入与选图按钮合成一枚内嵌输入条。raised
-   底与细描边接住正文卡的输入面层级，选图段压深一档区分可点区域，
+   底与细描边接住正文卡的输入面层级，选图段换 well 底色区分可点区域，
    占位文字取次要色，文件夹图标取主题绿，悬停与键盘焦点用绿色微光；
    整体上移 2px 作光学居中 */
 #write .md-image-src-span:has(.md-image-btn) {
@@ -1692,7 +2222,7 @@ figure {
 
 #write .md-image .md-image-pick-file-btn {
   padding: 0 8px;
-  background: var(--ep-bg-code);
+  background: var(--ep-bg-well);
   border-left: 1px solid var(--ep-line-2);
 }
 
@@ -1716,7 +2246,7 @@ figure {
 
 #write .md-image .md-image-btn:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px rgb(167 192 128 / 30%);
+  box-shadow: inset 0 0 0 2px rgb(167 192 128 / 55%);
 }
 
 /* --------------------------------------------------------------------------
@@ -1751,29 +2281,31 @@ figure {
 }
 
 /* --------------------------------------------------------------------------
-   代码块：抬升面板（无内阴影），语言标签双件套
+   代码块：带绿味的暗面（顶缘受光加两层黑影），语言标签双件套
    -------------------------------------------------------------------------- */
 
+/* 代码面带绿味，与面板同属面，底色沿用原有取值；四周一圈一档发丝
+   线，顶缘受光线收一档，黑影取中档。引用块与警告框的淡染底比它亮
+   一档，显得更靠前。落在代码块上的焦点不改变底色与投影 */
 .md-fences {
   position: relative;
-  margin-bottom: 1.4rem;
   padding: 40px 16px 16px;
   font-family: var(--ep-font-code);
   font-size: 0.95rem !important;
   color: var(--ep-text);
   background-color: var(--ep-bg-code);
-  border: 1px solid var(--ep-line-2);
+  border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-code);
-  box-shadow: var(--ep-shadow-embed);
+  box-shadow: var(--ep-shadow-block);
 }
 
 /* 代码语言选择浮层：原生容器没有底色与描边，悬浮在正文上
-   只见条目与滚动条；补齐代码块同色面板。条目做圆角片状悬停，
+   只见条目与滚动条；补齐浮层同档面板。条目做圆角片状悬停，
    按压与键盘选中加深一档，点击插入语言前有清晰的按压反馈 */
 .auto-suggest-container {
   padding: 6px 8px;
   color: var(--ep-text);
-  background: var(--ep-bg-code);
+  background: var(--ep-bg-popover);
   border: 1px solid var(--ep-line-2);
   border-radius: var(--ep-radius-block);
   box-shadow: var(--ep-shadow-pop);
@@ -1799,7 +2331,7 @@ figure {
   width: 0;
 }
 
-/* 左上角常显语言名：小号大写 + 字距，主题绿 60% */
+/* 左上角常显语言名：小号大写 + 字距，与字符串同取代码绿 */
 .md-fences::after {
   position: absolute;
   top: 10px;
@@ -1810,7 +2342,7 @@ figure {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(167 192 128 / 60%);
+  color: var(--ep-code-green);
   content: attr(lang);
   pointer-events: none;
 }
@@ -1834,7 +2366,7 @@ figure {
   opacity: 1;
   transition: color var(--ep-speed) var(--ep-ease),
     transform 120ms var(--ep-ease),
-    filter 150ms var(--ep-ease);
+    filter var(--ep-speed) var(--ep-ease);
 }
 
 #write .fence-enhance .enhance-btn:hover {
@@ -1859,12 +2391,40 @@ figure {
   background-color: rgb(255 255 255 / 4%) !important;
 }
 
-/* 点击进入代码块编辑时底色是纯色，不闪烁 */
+/* 点击进入代码块编辑时底色与投影都不变，不闪烁 */
 #write .md-fences.md-focus,
 #write .md-fences:focus-within,
 #write .md-fences .CodeMirror {
   background-color: var(--ep-bg-code) !important;
-  box-shadow: var(--ep-shadow-embed) !important;
+  box-shadow: var(--ep-shadow-block) !important;
+}
+
+/* 代码块放在引用块与警告框内：外层框已带投影，内层不再投影，只留描边。
+   警告框在编辑器里是 div.md-alert 而不是 blockquote，两者都要写到 */
+#write :is(blockquote, .md-alert) .md-fences,
+#write :is(blockquote, .md-alert) .md-fences.md-focus,
+#write :is(blockquote, .md-alert) .md-fences:focus-within {
+  box-shadow: none !important;
+}
+
+/* 图表面板与编辑态的源码区同理 */
+#write :is(blockquote, .md-alert) .md-diagram-panel,
+#write :is(blockquote, .md-alert) pre.md-fences-advanced.md-focus .CodeMirror,
+#write :is(blockquote, .md-alert) pre.md-fences-advanced:focus-within .CodeMirror {
+  box-shadow: none !important;
+}
+
+/* 公式块的阅读态与编辑态同理 */
+#write :is(blockquote, .md-alert) .md-math-block .md-rawblock-container,
+#write :is(blockquote, .md-alert) .md-math-block .md-mathblock-panel,
+#write :is(blockquote, .md-alert) .md-math-block .md-mathjax-preview {
+  box-shadow: none !important;
+}
+
+/* 语言输入标签放在引用块与警告框内：与代码块同一规则，三种状态下都
+   不投影 */
+#write :is(blockquote, .md-alert) .md-fences .code-tooltip {
+  box-shadow: none;
 }
 
 /* CodeMirror 内部：清除任何 inset 阴影与高光残留 */
@@ -1875,18 +2435,19 @@ figure {
   text-shadow: none !important;
 }
 
-/* 语言输入浮层：挂在代码块下方 8px，底色与代码面板同源，归读为
-   代码块的从属标签；常态半透明淡出、悬停全亮、聚焦换主题绿焦点
-   环；立体走 embed 内斜面（顶缘高光、底缘内阴影）；无入场动画
-   与内部描边 */
+/* 语言输入标签：挂在代码块下方 8px，底色与代码面板同源，归读为
+   代码块的从属标签；常态半透明淡出，悬停与点击编辑同为全亮，底色
+   与描边都不换，正在编辑只由输入光标与语言候选列表表示。投影沿用
+   代码块的中档配方（顶缘受光加两层黑影），外框一条一档发丝线，内部
+   输入框不带描边，无入场动画 */
 .md-fences .code-tooltip {
   top: calc(100% + 8px) !important;
   bottom: auto !important;
   right: 4px !important;
   background: var(--ep-bg-code) !important;
-  border: 1px solid var(--ep-line-2);
+  border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-tip);
-  box-shadow: var(--ep-shadow-embed);
+  box-shadow: var(--ep-shadow-block);
   padding: 2px 8px;
   opacity: 0.35;
   transition: opacity var(--ep-speed) var(--ep-ease);
@@ -1907,20 +2468,10 @@ figure {
   animation: none !important;
 }
 
-/* 聚焦/点击态：最小化处理，底色不变、描边换主题绿、一圈淡绿
-   光晕，小尺寸元素靠克制保质感；只去掉输入框自身描边 */
-.md-fences .code-tooltip:focus,
-.md-fences .code-tooltip:focus-within {
-  border: 1px solid rgb(167 192 128 / 32%) !important;
-  outline: none !important;
-  box-shadow: 0 2px 8px rgb(167 192 128 / 16%) !important;
-  animation: none !important;
-}
-
 /* mermaid 图表与数学公式块：两者共用同一套注入面板与腾位机制
    （公式栅栏同样挂 md-fences-advanced 类），预览面板由 JS 从模
    板克隆注入，骨架样式自带黑描边直角，这里统一压成主题浮面
-   （raised 底、一线描边、代码圆角、embed 受光影）。布局弃用原
+   （面板平色、一档发丝线、代码圆角、重档黑影）。布局弃用原
    生机制：原生在编辑态把面板转为绝对定位、再往代码块写「面板
    高加 50px」行内腾位，而面板高度在图表定稿前后仍在变化，腾
    位随之漂移；改为编辑态让代码块外壳透明、卡片壳移到编辑器自
@@ -1930,8 +2481,8 @@ figure {
    一致 */
 #write .md-diagram-panel {
   position: static !important;
-  background: var(--ep-bg-popover) !important;
-  border: 1px solid var(--ep-line-2) !important;
+  background: var(--ep-bg-panel) !important;
+  border: 1px solid var(--ep-line-1) !important;
   border-radius: var(--ep-radius-code) !important;
   box-shadow: var(--ep-shadow-embed) !important;
   padding: 8px 12px !important;
@@ -1973,9 +2524,9 @@ figure {
 #write pre.md-fences-advanced.md-focus .CodeMirror,
 #write pre.md-fences-advanced:focus-within .CodeMirror {
   background-color: var(--ep-bg-code) !important;
-  border: 1px solid var(--ep-line-2) !important;
+  border: 1px solid var(--ep-line-1) !important;
   border-radius: var(--ep-radius-code) !important;
-  box-shadow: var(--ep-shadow-embed) !important;
+  box-shadow: var(--ep-shadow-block) !important;
   padding: 40px 16px 16px !important;
 }
 
@@ -1988,20 +2539,72 @@ figure {
   display: block;
   margin: 0 auto;
 }
+/* 流程图内部配色：--mermaid-theme 取 Mermaid 的 dark 主题时，节点是
+   中性灰 #1f2020 配亮灰 #ccc 描边，与主题的绿灰色系无关。选择器
+   压过 Mermaid 写在 svg 里的样式（#id .node rect）：节点取比面板
+   亮一档的绿面配主题绿描边，文字取正文字色，连线与箭头取灰绿，
+   连线标签底取面板色，分组框是极淡的一层白。节点描边与分组框描边
+   是 1px 细线，按 APCA 细线在 Lc 15 以下读作不可见，两处都提到
+   Lc 30 以上 */
+#write pre[lang='mermaid'] .node rect,
+#write pre[lang='mermaid'] .node circle,
+#write pre[lang='mermaid'] .node ellipse,
+#write pre[lang='mermaid'] .node polygon,
+#write pre[lang='mermaid'] .node path {
+  fill: #1e2823;
+  stroke: rgb(167 192 128 / 85%);
+}
+
+#write pre[lang='mermaid'] .label,
+#write pre[lang='mermaid'] .label text,
+#write pre[lang='mermaid'] span {
+  color: var(--ep-text);
+  fill: var(--ep-text);
+}
+
+#write pre[lang='mermaid'] .edgePaths .path,
+#write pre[lang='mermaid'] .flowchart-link {
+  stroke: var(--ep-grey);
+}
+
+#write pre[lang='mermaid'] .marker,
+#write pre[lang='mermaid'] .arrowheadPath {
+  fill: var(--ep-grey);
+  stroke: var(--ep-grey);
+}
+
+#write pre[lang='mermaid'] .edgeLabel,
+#write pre[lang='mermaid'] .edgeLabel p,
+#write pre[lang='mermaid'] .edgeLabel rect {
+  background-color: var(--ep-bg-panel);
+  fill: var(--ep-bg-panel);
+  opacity: 1;
+}
+
+#write pre[lang='mermaid'] .cluster rect {
+  fill: rgb(255 255 255 / 1.6%);
+  stroke: rgb(255 255 255 / 42%);
+}
+
+#write pre[lang='mermaid'] .cluster text,
+#write pre[lang='mermaid'] .cluster span {
+  color: var(--ep-text);
+  fill: var(--ep-text);
+}
 
 /* 数学公式块：与图表栅栏不同源的 rawblock 机制，阅读态是「公
    式容器」，编辑态整体换成「Math 工具条加 $$ 定界符加源码编
    辑器加实时预览」面板，同样压进主题卡片方言：阅读态公式坐
-   raised 浮面卡；编辑态整块编辑面板是代码卡，实时预览为卡内
-   下缘的 raised 嵌面；块级段距统一 2rem，与图表块同一节奏，
+   面板色的面板；编辑态源码面板取代码底色，实时预览是卡内
+   下缘的面板色亮面；块级段距统一 2rem，与图表块同一节奏，
    公式外距归零，公式与卡边距离由卡 padding 控制 */
 #write .md-math-block {
   margin: 0 0 2rem;
 }
 
 #write .md-math-block .md-rawblock-container {
-  background: var(--ep-bg-raised);
-  border: 1px solid var(--ep-line-2);
+  background-color: var(--ep-bg-panel);
+  border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-code);
   box-shadow: var(--ep-shadow-embed);
   padding: 8px 12px;
@@ -2013,9 +2616,9 @@ figure {
 
 #write .md-math-block .md-mathblock-panel {
   background: var(--ep-bg-code);
-  border: 1px solid var(--ep-line-2);
+  border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-code);
-  box-shadow: var(--ep-shadow-embed);
+  box-shadow: var(--ep-shadow-block);
   padding: 8px 16px;
 }
 
@@ -2031,10 +2634,10 @@ figure {
   font-size: 0.95rem;
 }
 
-/* 实时预览：代码卡内下缘的 raised 嵌面，内边距对齐公式卡 */
+/* 实时预览：源码面板下缘的面板色亮面，内边距对齐公式卡 */
 #write .md-math-block .md-mathjax-preview {
-  background: var(--ep-bg-raised);
-  border: 1px solid var(--ep-line-2);
+  background: var(--ep-bg-panel);
+  border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-block);
   box-shadow: var(--ep-shadow-embed);
   padding: 8px 12px;
@@ -2044,7 +2647,7 @@ figure {
 .code-tooltip .ty-input,
 .code-tooltip input {
   min-width: 110px;
-  color: var(--ep-green);
+  color: var(--ep-code-green);
   font-family: var(--ep-font-code);
   text-align: center;
 }
@@ -2244,7 +2847,8 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
    -------------------------------------------------------------------------- */
 
 .ty-editor-toolbar {
-  border: 1px solid rgb(255 255 255 / 13%);
+  font-family: var(--ep-font-ui);
+  border: 1px solid var(--ep-line-3);
   border-radius: var(--ep-radius-block);
   background-color: var(--ep-bg-tip);
   color: var(--ep-text);
@@ -2275,7 +2879,8 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
 }
 
 .ty-editor-toolbar-menu {
-  border: 1px solid rgb(255 255 255 / 13%);
+  font-family: var(--ep-font-ui);
+  border: 1px solid var(--ep-line-3);
   border-radius: var(--ep-radius-block);
   background-color: var(--ep-bg-tip);
   color: var(--ep-text);
@@ -2292,8 +2897,9 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
 
 .ty-editor-toolbar-tooltip {
   color: var(--ep-text-secondary);
+  font-family: var(--ep-font-ui);
   background: var(--ep-bg-tip);
-  border: 1px solid rgb(255 255 255 / 13%);
+  border: 1px solid var(--ep-line-3);
   border-radius: var(--ep-radius-chip);
 }
 
@@ -2309,14 +2915,15 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
   border-left: 2px solid var(--ep-green) !important;
 }
 
+/* 行号列：中性冷灰读作刻度，比注释再低一档，且不带绿色相 */
 .cm-s-inner .CodeMirror-gutters {
-  color: var(--ep-text-faint);
+  color: var(--ep-lineno);
   background-color: transparent;
   border: none;
 }
 
 .cm-s-inner .CodeMirror-linenumber {
-  color: #5d6963;
+  color: var(--ep-lineno);
 }
 
 /* 行号恒按两位预留宽度：不足十行时与两位数落在同一列，跨过第十
@@ -2332,6 +2939,46 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
   text-align: right;
 }
 
+/* 行号与代码的间距：带行号的源码区，代码行左内边距由骨架的 4px
+   加宽到 9px，行号右缘与代码相距约 15px，行号自成一刻度列。
+   加宽写在代码行上而不是行号盒上：行号列宽度由 CodeMirror 读取
+   上面两条 min-width 现场测量，压缩行号盒会让两位数行号贴近块边 */
+#write .cm-s-inner:has(.CodeMirror-linenumber) pre.CodeMirror-line {
+  padding-left: 9px;
+}
+
+/* typora_plugin 的代码折叠：插件开启后，每个代码块的行号列右侧都固定
+   多一列折叠箭头（CodeMirror 的 foldgutter），可折叠的行挂箭头，其余
+   行留空，代码起点随之后移。插件给这一列的宽度是 0.7em，箭头靠左停在
+   列内，离行号近、离代码远。主题把列宽收到刚好放下箭头（0.6em 加
+   1px），左缘回压 3px，占用行号列右侧多留的 3px；箭头居中停在列内，
+   与行号、代码的间距左右相等，各约 6px；代码行左内边距收到 4px。
+   无箭头的代码块同样保留这一列，比未开插件时宽出一枚箭头的宽度 */
+#write .cm-s-inner .CodeMirror-foldgutter {
+  width: calc(0.6em + 1px);
+  margin-left: -3px;
+}
+
+#write .cm-s-inner .CodeMirror-foldgutter .CodeMirror-foldgutter-open,
+#write .cm-s-inner .CodeMirror-foldgutter .CodeMirror-foldgutter-folded {
+  text-align: center;
+}
+
+/* 字形装进定宽的 0.52em 盒并居中：各字体给 ▾ 的字宽不同（Maple Mono
+   的墨迹宽约 0.37em，Cascadia Mono 约 0.5em），按字宽对齐会让箭头偏向
+   一侧。Maple Mono 的墨迹在字宽格里偏左，盒再整体右移 1px 找平 */
+#write .cm-s-inner .CodeMirror-foldgutter .CodeMirror-foldgutter-open::after,
+#write .cm-s-inner .CodeMirror-foldgutter .CodeMirror-foldgutter-folded::after {
+  display: inline-block;
+  width: 0.52em;
+  padding-left: 2.2px;
+  text-align: center;
+}
+
+#write .cm-s-inner:has(.CodeMirror-foldgutter) pre.CodeMirror-line {
+  padding-left: 4px;
+}
+
 .cm-s-inner.CodeMirror-focused div.CodeMirror-selected,
 .cm-s-inner .CodeMirror-line::selection,
 .cm-s-inner .CodeMirror-line > span::selection,
@@ -2344,30 +2991,32 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
   text-decoration: underline;
 }
 
-/* 代码配色：六种颜色按语法成分分配（低饱和，注释不用斜体） */
+/* 代码配色：语法色按成分分配（低饱和），八色取代码专用 token，对
+   代码底同为 Lc 66；注释取藕灰，不用斜体，藕灰的色相离开各种代码色，
+   和行号、语言标签都分得开；正文与变量沿用正文字色 */
 
 .cm-s-inner span.cm-comment {
-  color: var(--ep-comment);
+  color: var(--ep-comment-fence);
   font-style: normal;
 }
 
 .cm-s-inner span.cm-string,
 .cm-s-inner span.cm-string-2 {
-  color: var(--ep-green);
+  color: var(--ep-code-green);
 }
 
 .cm-s-inner span.cm-number,
 .cm-s-inner span.cm-atom {
-  color: var(--ep-orange);
+  color: var(--ep-code-orange);
 }
 
 .cm-s-inner span.cm-def {
-  color: var(--ep-blue);
+  color: var(--ep-code-blue);
 }
 
 .cm-s-inner span.cm-type,
 .cm-s-inner span.cm-variable-3 {
-  color: var(--ep-yellow);
+  color: var(--ep-code-yellow);
 }
 
 .cm-s-inner span.cm-variable {
@@ -2376,33 +3025,53 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
 
 .cm-s-inner span.cm-variable-2,
 .cm-s-inner span.cm-property {
-  color: var(--ep-foam);
+  color: var(--ep-code-foam);
 }
 
 .cm-s-inner span.cm-keyword {
-  color: var(--ep-purple);
+  color: var(--ep-code-purple);
 }
 
 .cm-s-inner span.cm-operator {
-  color: var(--ep-grey);
+  color: var(--ep-code-grey);
 }
 
 .cm-s-inner span.cm-meta,
 .cm-s-inner span.cm-builtin,
 .cm-s-inner span.cm-qualifier {
-  color: var(--ep-yellow);
+  color: var(--ep-code-yellow);
 }
 
 .cm-s-inner span.cm-tag {
-  color: var(--ep-red);
+  color: var(--ep-code-red);
 }
 
 .cm-s-inner span.cm-attribute {
-  color: var(--ep-yellow);
+  color: var(--ep-code-yellow);
 }
 
 .cm-s-inner span.cm-error {
-  color: var(--ep-red);
+  color: var(--ep-code-red);
+}
+
+/* 其余 token 类各有归属，不取 CodeMirror 的默认色：mermaid 节点
+   文字与 markdown 引文取字符串绿，LaTeX 花括号取运算符灰，
+   markdown 标题与链接取标题绿，分隔线取注释藕灰 */
+.cm-s-inner span.cm-quote {
+  color: var(--ep-code-green);
+}
+
+.cm-s-inner span.cm-bracket {
+  color: var(--ep-code-grey);
+}
+
+.cm-s-inner span.cm-header,
+.cm-s-inner span.cm-link {
+  color: var(--ep-code-green);
+}
+
+.cm-s-inner span.cm-hr {
+  color: var(--ep-comment-fence);
 }
 
 /* --------------------------------------------------------------------------
@@ -2431,7 +3100,7 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
 }
 
 .cm-s-typora-default .CodeMirror-linenumber {
-  color: #5d6963;
+  color: var(--ep-text-faint);
 }
 
 .cm-s-typora-default span.cm-comment {
@@ -2517,7 +3186,7 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
   padding: 10px 14px;
   overflow: auto;
   color: var(--meta-content-color);
-  background: rgb(255 255 255 / 4%) !important;
+  background: rgb(255 255 255 / 3%) !important;
   border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-block);
 }
@@ -2540,7 +3209,7 @@ strong .MathJax {
    绿灰大色块（0.5s linear），这里用 ID 权重常驻压住，悬停不再变色 */
 #write .md-htmlblock .md-rawblock-container {
   padding: 12px 16px;
-  background: rgb(255 255 255 / 2%);
+  background: rgb(255 255 255 / 3%);
   border-radius: var(--ep-radius-block);
   overflow: hidden;
 }
@@ -2552,7 +3221,7 @@ strong .MathJax {
   position: relative;
   padding: 36px 16px 14px;
   background: var(--ep-bg-code);
-  border: 1px solid var(--ep-line-2);
+  border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-block);
   font-size: 0.95rem;
 }
@@ -2566,7 +3235,7 @@ strong .MathJax {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(167 192 128 / 60%);
+  color: var(--ep-code-green);
   content: "HTML";
   pointer-events: none;
 }
@@ -2927,11 +3596,11 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 }
 
 #file-library-search-input:focus {
-  border-color: rgb(167 192 128 / 40%);
+  border-color: rgb(167 192 128 / 55%);
 }
 
 #file-library-search-input::placeholder {
-  color: var(--ep-text-faint);
+  color: var(--ep-text-secondary);
 }
 
 /* 全局 input 规则给所有输入框 8px 外边距，这里清零保证几何从面板边缘起算 */
@@ -2960,8 +3629,43 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   padding-right: 44px;
 }
 
+/* 输入框右端的三个搜索选项按钮：三态与正文查找面板的同款按钮一致，
+   常态弱色透明底、悬停绿字淡绿底、选中亮绿字深绿底、按下轻缩；
+   竖直中线锚定输入框（面板高 52，输入框占 10～40，中心 25） */
 .ty-sidebar-search-panel .searchpanel-search-option-btn {
-  top: 17px;
+  top: 25px !important;
+  color: var(--ep-text-faint);
+  background: transparent;
+  border: none !important;
+  border-radius: var(--ep-radius-tip);
+  opacity: 1;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: background-color var(--ep-speed) var(--ep-ease),
+    color var(--ep-speed) var(--ep-ease),
+    transform 120ms var(--ep-ease);
+}
+
+.ty-sidebar-search-panel .searchpanel-search-option-btn:hover {
+  color: var(--ep-green-bright);
+  background-color: var(--ep-hover-green);
+}
+
+.ty-sidebar-search-panel .searchpanel-search-option-btn.active,
+.ty-sidebar-search-panel .searchpanel-search-option-btn.select {
+  color: var(--ep-green-bright);
+  background-color: var(--ep-active-green);
+}
+
+.ty-sidebar-search-panel .searchpanel-search-option-btn:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+/* 文件页查找态：三个选项按钮常驻输入框右端。Typora 原生在没有搜索
+   结果时只在指针悬停侧栏期间显示它们，指针离开就隐藏、回来再显示，
+   按钮因此闪现闪失；大纲过滤态仍由原生规则隐藏这三个按钮 */
+#typora-sidebar.ty-show-search .searchpanel-search-option-btn {
+  display: inline-block;
 }
 
 /* 过滤与搜索两态的面板高度随新内边距加高（原生 50px 会裁掉底边） */
@@ -3234,7 +3938,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 }
 
 #sidebar-files-menu #close-sidebar-menu-btn:hover {
-  color: #e8a7a7;
+  color: var(--ep-red-hover);
   background-color: rgb(202 122 122 / 16%);
 }
 
@@ -3550,6 +4254,28 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   color: var(--ep-text-faint);
 }
 
+/* 带底色的行（悬停、选中、当前文件）：元信息升到次级色，弱化色叠在
+   绿色底上不足 4.5:1；不可编辑类型的文件名在当前行回到正文色 */
+#file-library .file-list-item:hover .file-list-item-file-ext-part,
+#file-library .file-list-item:hover .file-list-item-parent-loc,
+#file-library .file-list-item:hover .file-list-item-time,
+#file-library .file-list-item:hover .file-list-item-summary,
+#file-library .file-list-item.select .file-list-item-file-ext-part,
+#file-library .file-list-item.select .file-list-item-parent-loc,
+#file-library .file-list-item.select .file-list-item-time,
+#file-library .file-list-item.select .file-list-item-summary,
+#file-library .file-list-item.active .file-list-item-file-ext-part,
+#file-library .file-list-item.active .file-list-item-parent-loc,
+#file-library .file-list-item.active .file-list-item-time,
+#file-library .file-list-item.active .file-list-item-summary {
+  color: var(--ep-text-secondary);
+}
+
+#file-library .file-list-item.active .file-list-item-file-name,
+#file-library .file-list-item.select .file-list-item-file-name {
+  color: var(--ep-text);
+}
+
 #file-library .file-list-item .file-list-item-summary:empty {
   display: none;
 }
@@ -3627,6 +4353,37 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
     opacity 0.18s var(--ep-ease);
 }
 
+/* 查找两态的滑行由 translate 与 width 承担，与主标签互切使用的
+   transform 分开，互切动画因此不受影响。常态下绿条宽 84px。
+   这里的基础过渡就是「回位」曲线：绿条保持 84px 长，整体滑回宿主
+   标签，取阻尼比 0.9、刚度 600 的空间弹簧，按弹簧方程采样为
+   linear() 折线，约 340ms，几乎没有回弹。不支持 linear() 的引擎
+   退回普通减速曲线 */
+.info-panel-tab .info-panel-tab-border {
+  width: 84px;
+  translate: 0 0;
+  transition: transform 300ms var(--ep-ease-out),
+    translate 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.18s var(--ep-ease);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .info-panel-tab .info-panel-tab-border {
+    transition: transform 300ms var(--ep-ease-out),
+      translate 340ms linear(0.000 0.00%, 0.042 3.85%, 0.140 7.69%, 0.262 11.54%, 0.387 15.38%, 0.505 19.23%, 0.609 23.08%, 0.698 26.92%, 0.771 30.77%, 0.830 34.62%, 0.876 38.46%, 0.912 42.31%, 0.939 46.15%, 0.958 50.00%, 0.973 53.85%, 0.983 57.69%, 0.990 61.54%, 0.995 65.38%, 0.998 69.23%, 1.000 73.08%, 1.001 76.92%, 1.001 80.77%, 1.002 84.62%, 1.002 88.46%, 1.001 92.31%, 1.001 96.15%, 1.001),
+      opacity 0.18s var(--ep-ease);
+  }
+}
+
+/* 系统开启「减弱动态效果」：滑行缩短为 120ms 的匀速过渡 */
+@media (prefers-reduced-motion: reduce) {
+  .info-panel-tab .info-panel-tab-border {
+    transition: transform 120ms linear,
+      translate 120ms linear,
+      opacity 0.1s linear;
+  }
+}
+
 .info-panel-tab:hover .info-panel-tab-border {
   opacity: 0.55;
   transform: translateX(0) scaleX(0.4);
@@ -3634,8 +4391,8 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 
 /* 活动标签绿条：主标签互切保持主题原有的居中缩放生长动画
    （旧条缩回、新条从中心展开，全部由基础 transform 过渡承担，
-   不加位移动画）；查找两态的滑出与滑回同样只依赖
-   状态规则与基础过渡，与互切动画互不干扰 */
+   不加位移动画）；查找两态的滑出与滑回由下方状态规则的
+   专属曲线承担 */
 .active-tab-files #info-panel-tab-file .info-panel-tab-border {
   opacity: 1;
   transform: translateX(0) scaleX(1);
@@ -3649,8 +4406,11 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 /* 查找标签（文件页滚轮上拉与大纲页过滤共用一套）：
    查找是绝对定位的第三枚标签，落在对面那格的原位
    （文件页占大纲的格子、大纲页占文件的格子），对面标签
-   保盒子淡出；查找自带 8% 底色、只圆上两角（绿条贴底缘不断开）；
-   宿主绿条不隐藏，由状态规则沿 transform 滑到查找格下，
+   保盒子淡出；查找自带 8% 底色、只圆上两角（绿条贴底缘不断开）。
+   底色块比两枚主标签的底色块高出 6px：文字与绿条的位置同它们
+   完全一致，只是块顶上移；底色自上而下渐显，顶缘透明，到约
+   六成高度处达到实色，块顶没有硬边，文字上方不显得局促；
+   宿主绿条不隐藏，由状态规则沿 translate 滑到查找格下，
    退出摘类时再沿基础过渡滑回宿主；元素常驻渲染树，
    查找本体只走透明度过渡，浮现与消失双向都有动画；
    外层容器声明 inline-size 容器，供绿条滑距用 cqw 实时换算 */
@@ -3663,9 +4423,12 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   display: block;
   position: absolute;
   top: 0;
+  margin-top: 6px;
+  padding-top: 6px;
   opacity: 0;
   pointer-events: none;
-  background-color: rgb(167 192 128 / 8%);
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgb(167 192 128 / 0%), rgb(167 192 128 / 8%) 60%);
   border-radius: 8px 8px 0 0;
   font-weight: normal;
   animation: none;
@@ -3674,13 +4437,20 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 
 /* 查找的落位由 active-tab 类决定（该类贯穿两态并在退场后仍保留），
    文件页占大纲的格子、大纲页占文件的格子；
-   不挂在 ty-show-* 上，退场淡出期间查找不跳格 */
+   不挂在 ty-show-* 上，退场淡出期间查找不跳格。
+   定位方式与滑过来的绿条保持一致：left 取宿主标签自身的左缘，
+   再用 translate 平移与绿条相同的距离。底色块与绿条因此有相同的
+   布局左缘和相同的位移，浏览器对两者的像素对齐结果一致，
+   绿条的左右两端与底色块逐像素重合，不会一侧露出一截、
+   另一侧缺一点 */
 #typora-sidebar.active-tab-files #info-panel-tab-search {
-  left: calc(2 * ((100% - 168px) / 3) + 84px);
+  left: calc((100% - 168px) / 3);
+  translate: calc((100cqw - 168px) / 3 + 84px);
 }
 
 #typora-sidebar.active-tab-outline #info-panel-tab-search {
-  left: calc((100% - 168px) / 3);
+  left: calc(2 * ((100% - 168px) / 3) + 84px);
+  translate: calc((168px - 100cqw) / 3 - 84px);
 }
 
 #typora-sidebar #info-panel-tab-search .info-panel-tab-title {
@@ -3726,24 +4496,184 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   transition: opacity 200ms var(--ep-ease), visibility 0s 200ms;
 }
 
-/* 宿主绿条滑到查找格：文件页向右一格、大纲页向左一格，
-   格距公式与标签行容器绑定；两 ID 特异性压过悬停缩放规则，
-   查找在场期间悬停宿主不会把绿条拽回；
-   原生绿条是流内 static，z-index 无效，先转 relative 再提层，
-   绿条盖在查找 8% 底色之上不被罩暗 */
+/* 宿主绿条滑到查找格：文件页向右、大纲页向左，格距公式与标签行
+   容器绑定；两 ID 特异性压过悬停缩放规则，查找在场期间悬停宿主
+   不会把绿条拽回；原生绿条是流内 static，z-index 无效，先转
+   relative 再提层，绿条盖在查找的底色之上。
+   静止时绿条就是一条 84px 长的普通绿条，位置与查找底色块完全重合。
+   滑出是 M3 Expressive 的拉伸动作：前端先伸向目标，尾端延迟约
+   80ms 后跟上，中途绿条被拉长，随后收回到 84px。前端取阻尼比
+   0.78、刚度 520 的空间弹簧，越过目标约 2% 后柔和回落；尾端
+   取阻尼比 0.85、刚度 330 的空间弹簧。两条曲线按弹簧方程采样成
+   关键帧，两端始终是绿条盒子的边缘。方向由三个变量给出：
+   --ep-tab-a 乘尾端进度，--ep-tab-b 乘前端进度，两者之和是滑出
+   距离；--ep-tab-w 是滑出距离的绝对值，决定拉长量 */
 #typora-sidebar.ty-show-search #info-panel-tab-file .info-panel-tab-border {
+  --ep-tab-a: calc((100cqw - 168px) / 3 + 84px);
+  --ep-tab-b: 0px;
+  --ep-tab-w: calc((100cqw - 168px) / 3 + 84px);
   position: relative;
-  transform: translateX(calc((100cqw - 168px) / 3 + 84px)) scaleX(1);
+  transform: scaleX(1);
   z-index: 1;
+  translate: calc(var(--ep-tab-a) + var(--ep-tab-b)) 0;
+  width: 84px;
+  animation: ep-tab-slide 520ms linear;
 }
 
 #typora-sidebar.ty-show-outline-filter #info-panel-tab-outline .info-panel-tab-border {
+  --ep-tab-a: 0px;
+  --ep-tab-b: calc((168px - 100cqw) / 3 - 84px);
+  --ep-tab-w: calc((100cqw - 168px) / 3 + 84px);
   position: relative;
-  transform: translateX(calc((168px - 100cqw) / 3 - 84px)) scaleX(1);
+  transform: scaleX(1);
   z-index: 1;
+  translate: calc(var(--ep-tab-a) + var(--ep-tab-b)) 0;
+  width: 84px;
+  animation: ep-tab-slide 520ms linear;
 }
 
-/* 宿主底色让位：查找自带 8% 底在对面格，宿主底色退透明，
+@keyframes ep-tab-slide {
+  0% {
+    translate: 0 0;
+    width: 84px;
+  }
+
+  4.17% {
+    translate: calc(0 * var(--ep-tab-a) + 0.094 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.094 * var(--ep-tab-w)));
+  }
+
+  8.33% {
+    translate: calc(0 * var(--ep-tab-a) + 0.289 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.289 * var(--ep-tab-w)));
+  }
+
+  12.50% {
+    translate: calc(0 * var(--ep-tab-a) + 0.497 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.497 * var(--ep-tab-w)));
+  }
+
+  16.67% {
+    translate: calc(0.007 * var(--ep-tab-a) + 0.678 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.671 * var(--ep-tab-w)));
+  }
+
+  20.83% {
+    translate: calc(0.099 * var(--ep-tab-a) + 0.815 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.716 * var(--ep-tab-w)));
+  }
+
+  25.00% {
+    translate: calc(0.247 * var(--ep-tab-a) + 0.909 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.663 * var(--ep-tab-w)));
+  }
+
+  29.17% {
+    translate: calc(0.406 * var(--ep-tab-a) + 0.968 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.562 * var(--ep-tab-w)));
+  }
+
+  33.33% {
+    translate: calc(0.554 * var(--ep-tab-a) + 1.001 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.446 * var(--ep-tab-w)));
+  }
+
+  37.50% {
+    translate: calc(0.68 * var(--ep-tab-a) + 1.016 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.336 * var(--ep-tab-w)));
+  }
+
+  41.67% {
+    translate: calc(0.78 * var(--ep-tab-a) + 1.02 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.24 * var(--ep-tab-w)));
+  }
+
+  45.83% {
+    translate: calc(0.855 * var(--ep-tab-a) + 1.019 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.163 * var(--ep-tab-w)));
+  }
+
+  50.00% {
+    translate: calc(0.91 * var(--ep-tab-a) + 1.015 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.104 * var(--ep-tab-w)));
+  }
+
+  54.17% {
+    translate: calc(0.948 * var(--ep-tab-a) + 1.011 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.062 * var(--ep-tab-w)));
+  }
+
+  58.33% {
+    translate: calc(0.974 * var(--ep-tab-a) + 1.007 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.033 * var(--ep-tab-w)));
+  }
+
+  62.50% {
+    translate: calc(0.99 * var(--ep-tab-a) + 1.004 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.014 * var(--ep-tab-w)));
+  }
+
+  66.67% {
+    translate: calc(0.999 * var(--ep-tab-a) + 1.002 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0.003 * var(--ep-tab-w)));
+  }
+
+  70.83% {
+    translate: calc(1.004 * var(--ep-tab-a) + 1.001 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
+  }
+
+  75.00% {
+    translate: calc(1.006 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
+  }
+
+  79.17% {
+    translate: calc(1.006 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
+  }
+
+  83.33% {
+    translate: calc(1.006 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
+  }
+
+  87.50% {
+    translate: calc(1.005 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
+  }
+
+  91.67% {
+    translate: calc(1.004 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
+  }
+
+  95.83% {
+    translate: calc(1.003 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
+    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
+  }
+
+  100% {
+    translate: calc(var(--ep-tab-a) + var(--ep-tab-b)) 0;
+    width: 84px;
+  }
+}
+/* 系统开启「减弱动态效果」：滑出直接到位 */
+@media (prefers-reduced-motion: reduce) {
+  #typora-sidebar.ty-show-search #info-panel-tab-file .info-panel-tab-border,
+  #typora-sidebar.ty-show-outline-filter #info-panel-tab-outline .info-panel-tab-border {
+    animation-duration: 1ms;
+  }
+}
+
+/* 退出文件页查找时，Typora 给宿主绿条挂原生 fadeInRightBig 动画
+   （从右侧 200px 处淡入、默认缓动），观感近似匀速并盖掉基础过渡；
+   关掉后返回由基础过渡承担（300ms 减速） */
+#typora-sidebar #info-panel-tab-file .info-panel-tab-border.ty-fadein-right {
+  animation: none;
+}
+
+/* 宿主底色让位：查找自带的绿染底色在对面格，宿主底色退透明，
    退出随类摘除沿过渡淡回，与绿条滑回归位同步；
    宿主在两态期间仍可点击返回，透明底规则的特异性会压掉
    通用悬停底色，这里补回一档悬停反馈 */
@@ -3808,12 +4738,12 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 
 #sidebar-new-file-btn:hover::before,
 #sidebar-new-file-btn:active::before {
-  border-bottom-left-radius: 14px;
+  border-bottom-left-radius: var(--ep-radius-code);
 }
 
 #switch-file-list-btn:hover::before,
 #switch-file-list-btn:active::before {
-  border-bottom-right-radius: 14px;
+  border-bottom-right-radius: var(--ep-radius-code);
 }
 
 .sidebar-footer .sidebar-footer-item:hover::before,
@@ -3902,71 +4832,194 @@ li.outline-item-wrapper.outline-h6 > .outline-item > .outline-label {
   color: var(--ep-grey);
 }
 
-/* 大纲选项悬停：中性白叠加底（对 h1～h6 各级颜色等距，混搭色不相斥；
-   8% 取 Material 状态层 hover 档值，悬停激活项共用这单层，
-   组合态不叠加）+ 圆角；投影走 filter，box-shadow 通道让给
-   高亮闪烁的摘类淡出（见 .blink-area 注释） */
-li.outline-item-wrapper > .outline-item:hover {
+/* 大纲选项悬停：中性白雾底，8% 白对 h1～h6 各级颜色等距，
+   混搭色不相斥。雾底进入 110ms、离开 120ms，
+   离开快于进入，光标快速扫过时身后不留一串渐暗的行 */
+
+/* 大纲行几何：两侧各内缩 2px，底色只铺内边距盒。无折叠视图的行间距
+   由 Typora 的行外边距提供（相邻行合并为 2px），卡片铺满整行；
+   可折叠视图每行上下各留 2px 透明边，相邻行的雾底之间留出约 4px
+   空隙（见下方可折叠规则）。内缩常驻，悬停时整行只缩放、不位移。
+   行自身是独立层叠上下文：::before 投影图层排在行背景之上、文字之下 */
+li.outline-item-wrapper > .outline-item {
+  position: relative;
+  isolation: isolate;
   margin-left: 2px;
   margin-right: 2px;
-  border-left: none;
-  border-right: none;
-  background-color: rgb(255 255 255 / 8%);
+  padding-top: 3px;
+  padding-bottom: 3px;
+  border: none;
+  background-clip: padding-box;
   border-radius: var(--ep-radius-chip);
-  filter: drop-shadow(0 1px 4px rgb(0 0 0 / 25%));
-}
-
-li.outline-item-wrapper > .outline-item {
   transform-origin: 0 50%;
   /* 基线声明与高亮同几何的透明阴影：摘类淡出时插值只在透明度
      通道进行；若落到 none，扩散值会同步收缩，洗底会先缩成边框 */
   box-shadow: inset 0 0 0 1px rgb(167 192 128 / 0%),
     inset 0 0 0 60px rgb(167 192 128 / 0%);
-  transition: transform 150ms var(--ep-ease-out),
-    background-color var(--ep-speed) var(--ep-ease),
-    filter var(--ep-speed) var(--ep-ease),
+  /* 离开态：回落 120ms 减速曲线、不过冲，雾底同步 120ms */
+  transition: transform 120ms var(--ep-ease-out),
+    background-color 120ms var(--ep-ease),
     box-shadow 1s var(--ep-ease),
     text-shadow 800ms var(--ep-ease);
 }
 
-li.outline-item-wrapper > .outline-item:active {
-  background-color: rgb(167 192 128 / 14%);
-  transform: scale(0.99);
+/* 悬停浮起：整行以左缘为轴放大到 102.5% 并带出投影。
+   进入 220ms，带轻微过冲后归位；雾底与投影 110ms 淡入。
+   离开沿用行基线的 120ms 回落 */
+li.outline-item-wrapper > .outline-item:hover {
+  background-color: rgb(255 255 255 / 8%);
+  transform: scale(1.025);
+  transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    background-color 110ms var(--ep-ease),
+    box-shadow 1s var(--ep-ease),
+    text-shadow 800ms var(--ep-ease);
 }
 
-/* 可折叠大纲（body 无 no-collapse-outline 类时生效，扁平视图不受影响）：
+/* 悬停投影图层：与行同几何的圆角盒，只承载投影，悬停时整体淡入。
+   本行的 box-shadow 通道归高亮闪烁独占（见 .blink-area 注释），
+   投影因此画在独立图层上，过渡只走透明度，不逐帧重算模糊 */
+li.outline-item-wrapper > .outline-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--ep-radius-chip);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 45%);
+  opacity: 0;
+  transition: opacity 120ms var(--ep-ease);
+  pointer-events: none;
+}
+
+li.outline-item-wrapper > .outline-item:hover::before {
+  opacity: 1;
+  transition: opacity 110ms var(--ep-ease);
+}
+
+/* 按压：绿染一档并压到 98.5%，按下 100ms 即时；松手沿用悬停态的过渡
+   （仍悬停时带过冲回弹） */
+li.outline-item-wrapper > .outline-item:active {
+  background-color: rgb(167 192 128 / 14%);
+  transform: scale(0.985);
+  transition: transform 100ms ease-out,
+    background-color 60ms var(--ep-ease),
+    box-shadow 1s var(--ep-ease),
+    text-shadow 800ms var(--ep-ease);
+}
+
+/* 无折叠视图的一级条目：Typora 给它写 0 左内边距，文字贴住悬停雾底的
+   左缘。卡片向左延 6px 进入面板留白，文字前留 8px，卡片右缘不变、
+   文字收进 8px；文字在面板中的横向位置不变，各层级缩进照旧
+   （二级起每级 1em）。可折叠视图有 16px 箭头列，不在此列。
+   文字前用外边距而不是浅色主题的内边距：深色的激活线画在文字单元格
+   自身的背景上，内边距会被线铺到，线会向左伸出文字 8px */
+body.no-collapse-outline li.outline-item-wrapper > .outline-item {
+  margin-left: -6px;
+  padding-right: 8px;
+}
+
+body.no-collapse-outline li.outline-item-wrapper > .outline-item > .outline-label {
+  margin-left: 8px;
+}
+
+/* 可折叠大纲（body 无 no-collapse-outline 类时生效，无折叠视图不受影响）：
    原生箭头是 Ionicons 灰色字形，展开切换内容字形无过渡；
    换 CSS 边框细箭头，展开旋转 90 度并转绿；层级缩进改挂子级 ul
-   （原生按深度写死在条目内边距上），每级 14px 并配 1px 极淡
-   参考线，子级展开时 180ms 淡入下滑 */
+   （原生按深度写死在条目内边距上），每级 14px 并配 1px 参考线
+   （深色取 --ep-line-2，对侧栏底约 1.26:1），分支展开与折叠走
+   200ms 高度过渡，子条目在点击展开时淡入下滑。
+   行的左右内边距让出 16px 箭头列，上下内边距 4px 加 2px 透明边 */
 body:not(.no-collapse-outline) li.outline-item-wrapper > .outline-item {
-  padding-left: 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 16px;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--ep-radius-chip) / calc(var(--ep-radius-chip) + 2px);
 }
 
 body:not(.no-collapse-outline) .outline-content ul.outline-children {
   margin-left: 14px;
   padding-left: 8px;
-  border-left: 1px solid var(--ep-line-1);
+  border-left: 1px solid var(--ep-line-2);
 }
 
+/* 分支展开与折叠：子级列表常驻渲染，折叠时高度为 0 并裁切，展开时
+   高度过渡到 auto（interpolate-size 让 auto 可插值）。过渡只在点击
+   切换时播放：Typora 输入标题后整块重建大纲，新节点带着展开类插入，
+   过渡不触发。展开的分支留 8px 裁切余量，末行的悬停投影不被截断 */
+body:not(.no-collapse-outline) li.outline-item-wrapper > .outline-children {
+  display: block;
+  height: 0;
+  overflow: clip;
+  overflow-clip-margin: 3px;
+  interpolate-size: allow-keywords;
+  transition: height 200ms var(--ep-ease-out);
+}
+
+body:not(.no-collapse-outline) li.outline-item-wrapper.outline-item-open > .outline-children {
+  height: auto;
+  overflow-clip-margin: 8px;
+}
+
+/* 子条目入场：点击展开时淡入下滑 180ms，折叠时先淡出再归位 */
+body:not(.no-collapse-outline) .outline-children > li.outline-item-wrapper {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 160ms var(--ep-ease), transform 0s 160ms;
+}
+
+body:not(.no-collapse-outline) .outline-item-open > .outline-children > li.outline-item-wrapper {
+  opacity: 1;
+  transform: none;
+  transition: opacity 180ms var(--ep-ease-out), transform 200ms var(--ep-ease-out);
+}
+
+/* 大纲筛选态：全部层级展开、箭头隐藏（Typora 行为），分支不做过渡，
+   未命中的条目淡化到 45%，与命中条目拉开层次 */
+#typora-sidebar.ty-on-outline-filter li.outline-item-wrapper > .outline-children {
+  height: auto;
+  transition: none;
+}
+
+#typora-sidebar.ty-on-outline-filter .outline-children > li.outline-item-wrapper {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+#typora-sidebar.ty-on-outline-filter li.outline-item-wrapper > .outline-item.ty-outline-miss {
+  opacity: 0.45;
+}
+
+/* 箭头列脱离文字行盒：绝对定位铺满行高，行高只由文字决定，
+   换行标题的雾底上下对称。箭头相对行盒定位，盒中心取首行行盒中线
+   再下移约 1px：汉字字身在内容区里偏下，字面中线比内容区中心低约
+   1px，箭头随字面中线对齐。行高为 1.1rem（随根字号变化），中线即
+   0.55rem；偏移量不用 em 写，Typora 给该伪元素单独设了 8px 字号。
+   横向：箭头墨迹重心落在 16px 箭头列的中线上，距条目左缘 8px。
+   6px 盒的重心在盒中心右侧 1.36px，盒左缘因此取 3.64px */
 body:not(.no-collapse-outline) .outline-expander {
-  display: inline-block;
+  position: absolute;
+  display: block;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: 16px;
-  padding-left: 2px;
-  vertical-align: middle;
+  height: auto;
+  padding-left: 0;
 }
 
 body:not(.no-collapse-outline) .outline-expander::before {
   content: '';
-  position: relative;
-  top: -1px;
-  display: inline-block;
+  position: absolute;
+  left: 3.64px;
+  top: calc(3.2px + 0.55rem);
   width: 6px;
   height: 6px;
   border-top: 1.5px solid var(--ep-text-faint);
   border-right: 1.5px solid var(--ep-text-faint);
-  transform: rotate(45deg);
-  transition: transform 150ms var(--ep-ease-out),
+  transform: translate(0, 0) rotate(45deg);
+  transition: transform var(--ep-speed) var(--ep-ease-out),
     border-color var(--ep-speed) var(--ep-ease);
 }
 
@@ -3975,87 +5028,197 @@ body:not(.no-collapse-outline) .outline-item:hover .outline-expander::before {
   border-color: var(--ep-green);
 }
 
+/* 折叠「>」的墨迹重心在箭头盒中心右侧 1.36px（两条臂面积的合重心）；
+   同一盒转 135 度成「v」后，重心改到盒中心下方 1.36px。补等量平移，
+   把两种状态的重心钉在同一点，展开与折叠时不跳动 */
 body:not(.no-collapse-outline) .outline-item-open > .outline-item .outline-expander::before {
   content: '';
   border-color: var(--ep-green);
-  transform: rotate(135deg);
+  transform: translate(1.36px, -1.36px) rotate(135deg);
 }
 
-/* 展开瞬间子级条目重新进入渲染树，动画随之重放（折叠方向 display
-   切换无法过渡，收起保持瞬时） */
-body:not(.no-collapse-outline) .outline-item-open > .outline-children > li.outline-item-wrapper {
-  animation: ep-branch-in 180ms var(--ep-ease-out);
+/* 箭头悬停光圈：柔边的圆形雾底衬在箭头下方，圆心取箭头墨迹重心。
+   雾底画在 14px 的方盒里，径向渐变取 closest-side，半径 7px：中心到
+   70% 半径（约 5px）保持 13%，是实芯；外圈约 2px 渐隐，到盒边正好
+   归零。雾边即盒边：盒在 16px 箭头列里左右各留 1px，条目左缘与文字
+   起点处雾底为零。光圈因此没有可见的硬边界，不贴条目底色框，也不压
+   文字。悬停箭头列时淡入放大，离开 120ms 淡出 */
+body:not(.no-collapse-outline) .outline-expander::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 1px;
+  top: calc(0.55rem - 0.8px);
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle closest-side,
+    rgb(255 255 255 / 13%) 0%, rgb(255 255 255 / 13%) 70%, rgb(255 255 255 / 0%) 100%);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 120ms var(--ep-ease), transform 0s 120ms;
+  pointer-events: none;
 }
 
-@keyframes ep-branch-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
+body:not(.no-collapse-outline) .outline-expander:hover::after {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 120ms var(--ep-ease), transform 200ms var(--ep-ease-out);
 }
 
-/* 大纲交互态（悬停瞬态高亮、激活白字淡线，两态底色不同故两套配色）：
-   激活：文字白 var(--ep-text)（#c9d3cc，主题为大纲底设计的白，
-   对大纲底 12.5:1，非亮白），无底色，标记是 55% 淡白线
-   （rgb(201 211 204 / 55%)，呈现 #747b76，对大纲底 4.4:1，
-   比实色线柔和，不构成高亮感），不加粗（字库只有 Regular
-   一档，700 为合成加粗笔画发糊，压回 400 与同级标题同形态）；
-   悬停：有 8% 白雾底（呈现 #1f2321），文字亮白 #d8e0db 针对该底
-   设计（亮度 0.73，低于刺眼档 0.86，对比 11.8:1），线为主题绿
-   实色（7.9:1）；
-   悬停激活项与悬停同观感，移开后线 0.4s 由绿淡回淡白、文字回落；
-   动画：文字 color 0.3s，线宽 background-size 0.3s，
-   线色走下方注册的 --ep-outline-line 属性 0.4s 插值
-   （Blink 不对 background-image 渐变做过渡，Chrome 146 实测
-   瞬时跳变；注册为 <color> 的自定义属性可逐帧插值，渐变每帧
-   重算即得平滑交叉淡化，且保留 background-size 生长动画与
-   换行条目的逐行下划线），底 0.15s，无瞬间跳色；
+/* 无下级的条目不显示箭头，光圈一并隐藏 */
+li.outline-item-single .outline-expander::after {
+  content: none;
+}
+
+/* 大纲文字与激活线（深色的激活标记是文字下方的淡线，行上无底色）：
+   激活：文字 var(--ep-text)（Lc 77 的正文色），标记是 2px 的 55%
+   淡白线（rgb(201 211 204 / 55%)，比实色线柔和，不构成高亮感）；
+   悬停：文字 var(--ep-text-bright)（Lc 85，非纯白），
+   行上另有 8% 白雾底，悬停不画线。
+   不加粗：压掉 base-control.css 的 .pin-outline .outline-active
+   font-weight:700，主题字库只有 Regular 一档，700 走合成加粗
+   笔画发糊，回到 400 与同级标题同形态；标题内容自带的 strong
+   保留加粗。
+   线画在 .outline-label 的背景上，换行条目逐行画出下划线。
+   背景叠两层同色的线，各服务一条切换路径，同一时刻只看到一条：
+   自动层（--ep-ol-line）宽度恒为铺满，只在线色上过渡；
+   点击层（--ep-ol-line-c）只在线宽上过渡。
+   两个线色都登记为可过渡的自定义属性，渐变取同色两段（50% 分界）。
+   切换动画按路径分两套。Typora 的滚动高亮与点击跳转调用同一个函数，
+   DOM 上没有区分标记，能稳定区分两者的只有时间：点击跳转由按下大纲
+   条目引发，一秒内完成；滚轮滚动随时发生。据此把「点击路径」定义为
+   按下后的一个时间窗：#outline-content 被按下（:active）时，路径系数
+   --ep-ol-click 置 0；松手后保持 900ms，随后立即回到 1。
+   Typora 点击后先滚动 500ms、再延时 100ms 切换激活项，切换落在窗口内。
+   系数只写进两个线色，过渡时长保持固定：系数为 0 时自动层透明、
+   点击层实色，为 1 时相反。按下时大纲处于 :active，两个线色的变化
+   不设过渡，两层即刻换手。900ms 后系数回到 1，自动层淡入、点击层
+   淡出，各 240ms：自动层取 --ep-ease-out，点击层取与之互补的
+   cubic-bezier(0.6, 1, 0.9, 1)，点击层的透明度再按两层叠加的公式取值
+   （55% × (1 − k) ÷ (1 − 0.55k)），两层叠出的线色全程保持 55%。
+   过渡时长不引用这个系数：Chromium 在系数变化期间会把引用它的
+   transition 整条判为无效，切换就没有动画。
+   指针按下后立即移开，同样走点击路径。
+   自动路径（滚动与光标移动）过渡自动层线色：旧线 200ms 淡出，新线
+   240ms 淡入，线宽不变。点击路径过渡点击层线宽：新线自中心展开
+   240ms，旧线收向中心 180ms，线色保持实色；按下时线先收向中心
+   120ms，松手后按所在路径展开。
+   过渡声明写在目标状态上；展开走过渡而非关键帧，Typora 输入标题后
+   重建大纲时不重放。
    注意 Typora 把 outline-active 直接加在 .outline-label 元素自身上
    （frame.js 的 addClass 链），钩它必须用复合选择器，
    后代选择器 .outline-active .outline-label 匹配不到任何节点 */
-@property --ep-outline-line {
+@property --ep-ol-line {
   syntax: '<color>';
   inherits: false;
-  initial-value: rgb(201 211 204 / 55%);
+  initial-value: rgb(201 211 204 / 0%);
 }
 
+@property --ep-ol-line-c {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(201 211 204 / 0%);
+}
+
+@property --ep-ol-click {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.pin-outline #outline-content {
+  --ep-ol-click: 1;
+  transition: --ep-ol-click 0s linear 900ms;
+}
+
+.pin-outline #outline-content:active {
+  --ep-ol-click: 0;
+  transition: --ep-ol-click 0s;
+}
+
+/* 未激活：自动层透明、宽度铺满；点击层收起。
+   自动路径离开激活时自动层淡出 200ms；点击路径点击层收向中心 180ms */
 .pin-outline .outline-label {
+  --ep-ol-line: rgb(201 211 204 / 0%);
+  --ep-ol-line-c: rgb(201 211 204 / calc(55% * (1 - var(--ep-ol-click)) / (1 - 0.55 * var(--ep-ol-click))));
   position: relative;
   display: inline;
   padding-bottom: 3px;
   text-decoration: none;
-  background-image: linear-gradient(to right, var(--ep-outline-line) 50%, var(--ep-outline-line) 50%);
+  background-image: linear-gradient(to right, var(--ep-ol-line) 50%, var(--ep-ol-line) 50%),
+    linear-gradient(to right, var(--ep-ol-line-c) 50%, var(--ep-ol-line-c) 50%);
   background-repeat: no-repeat;
   background-position: center bottom;
-  background-size: 0% 2px;
-  transition: color 0.3s var(--ep-ease),
-    background-size 0.3s var(--ep-ease),
-    --ep-outline-line 0.4s var(--ep-ease);
+  background-size: 100% 2px, 0% 2px;
+  transition:
+    color 120ms var(--ep-ease),
+    --ep-ol-line 200ms var(--ep-ease),
+    --ep-ol-line-c 240ms cubic-bezier(0.6, 1, 0.9, 1),
+    background-size 200ms var(--ep-ease);
 }
 
+/* 悬停未激活行：文字色进入 0.3s，线不画 */
 .pin-outline .outline-item:hover .outline-label {
-  color: #d8e0db !important;
-  --ep-outline-line: #a7c080;
-  background-size: 100% 2px;
+  color: var(--ep-text-bright) !important;
+  transition:
+    color 0.3s var(--ep-ease),
+    --ep-ol-line 200ms var(--ep-ease),
+    --ep-ol-line-c 240ms cubic-bezier(0.6, 1, 0.9, 1),
+    background-size 200ms var(--ep-ease);
 }
 
+/* 激活：自动层线色随系数变化（自动路径 55%、点击路径透明），点击层
+   线宽铺满。自动路径自动层淡入 240ms，点击层透明、线宽变化不可见；
+   点击路径点击层自中心展开 240ms */
 .pin-outline .outline-label.outline-active {
+  --ep-ol-line: rgb(201 211 204 / calc(55% * var(--ep-ol-click)));
   color: var(--ep-text) !important;
-  /* 压掉 base-control.css 的 .pin-outline .outline-active
-     font-weight:700：主题字库只有 Regular 一档，700 走合成加粗、
-     笔画发糊，回到 400 与同级标题同形态；标题内容自带的
-     strong 保留加粗（同非激活项的渲染） */
   font-weight: 400;
-  background-size: 100% 2px;
+  background-size: 100% 2px, 100% 2px;
+  transition:
+    color 120ms var(--ep-ease),
+    --ep-ol-line 240ms var(--ep-ease-out),
+    --ep-ol-line-c 240ms cubic-bezier(0.6, 1, 0.9, 1),
+    background-size 240ms var(--ep-ease-out);
+}
+
+/* 悬停激活行：文字取悬停色 0.3s */
+.pin-outline .outline-item:hover .outline-label.outline-active {
+  transition:
+    color 0.3s var(--ep-ease),
+    --ep-ol-line 240ms var(--ep-ease-out),
+    --ep-ol-line-c 240ms cubic-bezier(0.6, 1, 0.9, 1),
+    background-size 240ms var(--ep-ease-out);
+}
+
+/* 大纲被按下期间（按下的是任意条目）：两个线色的变化不设过渡。
+   路径系数在按下时置 0，自动层即刻让位、点击层即刻接上，线色不闪 */
+.pin-outline #outline-content:active .outline-label {
+  transition:
+    color 120ms var(--ep-ease),
+    --ep-ol-line 0s,
+    --ep-ol-line-c 0s,
+    background-size 180ms var(--ep-ease);
+}
+
+/* 按压激活行：线收向中心 120ms，松手后按所在路径展开 */
+.pin-outline #outline-content li.outline-item-wrapper > .outline-item:active > .outline-label {
+  background-size: 0% 2px, 0% 2px;
+  transition:
+    color 120ms var(--ep-ease),
+    --ep-ol-line 0s,
+    --ep-ol-line-c 0s,
+    background-size 120ms var(--ep-ease);
 }
 
 /* 高亮当前条目（大纲「高亮当前标题」与文件树定位共用 .blink-area）：
    原生 blink-bg 黄底硬闪 8 次，深色下亮字不可读；JS 固定 2000ms
    摘类，动画内只做 2 秒并停在可见余量，摘类后沿宿主的
    box-shadow 过渡再淡出约 1 秒，总时长约 3 秒；
-   洗底走 inset 大扩散 box-shadow 而非 background-color：
-   悬停卡与激活行都用 background-color，共用通道会互相拖慢，
-   box-shadow 归高亮独占，悬停卡投影改走 filter */
+   洗底走 inset 大扩散 box-shadow：大纲行的 background-color 归悬停
+   雾底，悬停投影画在独立图层上，box-shadow 通道由高亮独占，
+   三者互不拖慢 */
+
 .blink-area {
   border-radius: 7px;
 }
@@ -4184,7 +5347,7 @@ body #footer-spell-check {
    贴角后从胶囊角下滑过，静止态不受影响 */
 body #footer-word-count {
   margin-right: 2px;
-  border-bottom-right-radius: 14px;
+  border-bottom-right-radius: var(--ep-radius-code);
 }
 
 /* 拼写检查不在圆角区内，用常规小圆角即可 */
@@ -4195,7 +5358,7 @@ body #footer-spell-check {
 /* 首端按钮同样以内收 2px + 外下角 14px 与卡片左下圆角同心紧贴 */
 footer.ty-footer #outline-btn-wrapper {
   margin-left: 2px;
-  border-bottom-left-radius: 14px;
+  border-bottom-left-radius: var(--ep-radius-code);
 }
 
 /* 字数统计下拉展开期间，触发钮底色与悬停同档强绿 */
@@ -4235,11 +5398,11 @@ footer.ty-footer #outline-btn:hover {
    字数统计在页脚右端补右下角；源代码模式里退出按钮展开为文字
    胶囊、占据页脚左端，才补左下角，常态图标钮保持小圆角 */
 body #footer-word-count:hover {
-  border-bottom-right-radius: 14px;
+  border-bottom-right-radius: var(--ep-radius-code);
 }
 
 .typora-sourceview-on footer.ty-footer #toggle-sourceview-btn:hover {
-  border-bottom-left-radius: 14px;
+  border-bottom-left-radius: var(--ep-radius-code);
 }
 
 /* 原生在源码态给退出按钮写 margin-left:-2px，悬停底色顶出卡缘；
@@ -4617,11 +5780,16 @@ footer.ty-footer .footer-item:active {
 }
 
 /* --------------------------------------------------------------------------
-   界面：菜单页、右键菜单与浮层（浮层统一 float 阴影配方）
+   界面：菜单页、右键菜单与浮层（浮层统一 popover 底与二档描边）
    -------------------------------------------------------------------------- */
 
+/* 菜单页顶栏透出下层内容：header 在 z 轴高于菜单内容面板（原生
+   900 对 99），涂窗口底色会在右侧内容上方压出一条更深的色带；改透明
+   让内容面板直达窗口顶，左列（z 1000）仍盖住自身顶段；transition
+   清零是原生 header 自带 0.2s 全属性过渡 */
 .megamenu-opened header {
-  background: var(--ep-bg-window);
+  background: transparent;
+  transition: none;
 }
 
 /* 菜单页隐藏顶部通知条：偏好设置页关闭时会触发一条更新通知，
@@ -4636,8 +5804,6 @@ footer.ty-footer .footer-item:active {
   background: var(--ep-bg-popover);
   color: var(--ep-text);
   border: 1px solid var(--ep-line-2);
-  border-radius: var(--ep-radius-block);
-  box-shadow: 0 10px 26px rgb(0 0 0 / 45%);
 }
 
 #md-notification:before {
@@ -4658,16 +5824,16 @@ footer.ty-footer .footer-item:active {
 /* 菜单页左面板：左、上、下贴住窗口，右侧 16px 圆角与正文卡同一档；
    左上角一层极淡绿光拉开纵深，边界只留右缘一道白细线 */
 .megamenu-menu {
-  background-color: #16241b !important;
+  background-color: var(--ep-bg-menu-sidebar) !important;
   background-image: radial-gradient(
     120% 55% at 0% 0%,
     rgb(167 192 128 / 7%),
     transparent 62%
   );
-  color: #e8efe4;
+  color: var(--ep-text);
   font-family: var(--ep-font-ui);
   border: none;
-  border-radius: 0 16px 16px 0;
+  border-radius: 0 var(--ep-radius-card) var(--ep-radius-card) 0;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 6%),
     inset -1px 0 0 rgb(255 255 255 / 5%);
 }
@@ -4677,7 +5843,7 @@ footer.ty-footer .footer-item:active {
   left: 0 !important;
   bottom: 0 !important;
   width: 250px !important;
-  border-radius: 0 16px 16px 0 !important;
+  border-radius: 0 var(--ep-radius-card) var(--ep-radius-card) 0 !important;
   box-shadow: inset -1px 0 0 rgb(255 255 255 / 6%),
     12px 0 34px rgb(0 0 0 / 55%),
     0 0 28px rgb(167 192 128 / 8%) !important;
@@ -4746,7 +5912,7 @@ footer.ty-footer .footer-item:active {
   font-size: 11px;
   line-height: 1;
   letter-spacing: 0.03em;
-  color: #fff;
+  color: var(--ep-text-bright);
   background-color: rgb(255 255 255 / 7%);
   border: 1px solid rgb(255 255 255 / 24%);
   border-radius: 5px;
@@ -4783,7 +5949,7 @@ footer.ty-footer .footer-item:active {
   width: 72px;
   height: auto;
   padding: 0;
-  color: #e8efe4;
+  color: var(--ep-text);
   font-size: 0;
   line-height: 1;
   background: transparent;
@@ -4803,7 +5969,7 @@ footer.ty-footer .footer-item:active {
   display: inline-block;
   width: 52px;
   height: 28px;
-  color: #e8efe4;
+  color: var(--ep-text);
   font-size: 16px;
   font-weight: 400;
   letter-spacing: 0.1em;
@@ -4814,7 +5980,7 @@ footer.ty-footer .footer-item:active {
 
 #megamenu-menu-sidebar .megamenu-menu-header:hover #megamenu-menu-header-title,
 #megamenu-menu-sidebar .megamenu-menu-header:focus-within #megamenu-menu-header-title {
-  color: #fff;
+  color: var(--ep-text-bright);
 }
 
 #megamenu-menu-sidebar .megamenu-menu-header-title-menu,
@@ -4851,23 +6017,29 @@ footer.ty-footer .footer-item:active {
 }
 
 .megamenu-menu-panel {
-  color: #e8efe4;
+  color: var(--ep-text);
 }
 
+/* 菜单页右区：animation 清零关掉原生 fadeInWeak 0.2s 淡入，点击
+   菜单即完整呈现 */
 .megamenu-opened .megamenu-content,
 .megamenu-content,
 .megamenu-content-wrapper {
-  background-color: #0d130f !important;
+  background-color: var(--ep-bg-menu) !important;
   background-image: none !important;
   font-family: var(--ep-font-body);
   padding-left: 254px !important;
+  animation: none !important;
 }
 
-/* 左列顶部「菜单/返回」行：颜色统一白 */
+/* 菜单页文字统一取正文字色：比正文更亮的近白在深色里超出 APCA 对
+   深色模式的对比度上限（大字低于 Lc 90）。左列条目沿用目录与页签
+   的选态做法：未选中取次级字色，悬停与选中提到正文字色 */
+/* 左列顶部「菜单/返回」行：颜色统一取正文字色 */
 .megamenu-menu-header,
 .megamenu-menu-panel h1,
 #megamenu-back-btn {
-  color: #e8efe4;
+  color: var(--ep-text);
 }
 
 .megamenu-menu-header .pull-left {
@@ -4876,7 +6048,8 @@ footer.ty-footer .footer-item:active {
 }
 
 /* 左列导航：8px 内缩、40px 行高、9px 圆角；分组用淡出白细线分隔。
-   选中态只靠绿染底色、亮字与内描边，不叠投影，避免相邻条目粘连 */
+   选中态靠绿染底色、内描边与提亮的图标文字，不叠投影，避免相邻
+   条目粘连 */
 #megamenu-menu-list {
   margin: 0 !important;
   padding: 6px 10px 16px !important;
@@ -4893,6 +6066,8 @@ footer.ty-footer .footer-item:active {
   margin-top: 2px;
 }
 
+/* 条目未选中时文字取次级字色，悬停与选中提到正文字色；图标同理，
+   未选中时淡到对菜单左栏底 3.2:1，高于 WCAG 对图形信息的 3:1 */
 #megamenu-menu-list li a {
   display: flex;
   align-items: center;
@@ -4901,7 +6076,7 @@ footer.ty-footer .footer-item:active {
   height: 40px;
   margin: 0;
   padding: 0 10px;
-  color: rgb(232 239 228 / 72%);
+  color: var(--ep-text-secondary);
   font-size: 14px;
   font-weight: 400;
   line-height: 1.2;
@@ -4912,7 +6087,7 @@ footer.ty-footer .footer-item:active {
   transition: background-color 160ms var(--ep-ease),
     color 160ms var(--ep-ease),
     box-shadow 160ms var(--ep-ease),
-    transform 150ms var(--ep-ease-out),
+    transform var(--ep-speed) var(--ep-ease-out),
     filter 120ms var(--ep-ease);
   transform-origin: 0 50%;
 }
@@ -4927,7 +6102,7 @@ footer.ty-footer .footer-item:active {
   width: 16px;
   height: 16px;
   margin: 0 !important;
-  color: rgb(167 192 128 / 46%);
+  color: rgb(167 192 128 / 52%);
   font-size: 14px;
   line-height: 1;
   text-align: center;
@@ -4943,7 +6118,7 @@ footer.ty-footer .footer-item:active {
 }
 
 #megamenu-menu-list li a:hover {
-  color: #f2f6ee;
+  color: var(--ep-text-bright);
   background-color: rgb(255 255 255 / 5%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 4%);
 }
@@ -4953,7 +6128,7 @@ footer.ty-footer .footer-item:active {
 }
 
 #megamenu-menu-list li a.active {
-  color: #f4f8f0;
+  color: var(--ep-text);
   background: linear-gradient(
     90deg,
     rgb(167 192 128 / 18%),
@@ -4969,7 +6144,7 @@ footer.ty-footer .footer-item:active {
 
 /* 选中条目悬停时保持绿染，不退回白色悬停底 */
 #megamenu-menu-list li a.active:hover {
-  color: #fff;
+  color: var(--ep-text-bright);
   background: linear-gradient(
     90deg,
     rgb(167 192 128 / 24%),
@@ -5050,9 +6225,19 @@ footer.ty-footer .footer-item:active {
     transform 160ms var(--ep-ease-out);
 }
 
+/* 三点图标由元素背景绘制，不取字体字形：字形墨迹的位置随设备像素
+   对齐上下浮动，固定偏移无法在各种缩放下都对准按钮中心。元素盒子由
+   弹性布局居中，三点随之落在正中；颜色取按钮的 color */
 #recent-file-panel-action-btn > i {
-  font-size: 16px;
-  line-height: 1;
+  width: 15px;
+  height: 4px;
+  font-size: 0;
+  background-image: radial-gradient(circle, currentColor 0, currentColor 1.25px, transparent 1.6px),
+    radial-gradient(circle, currentColor 0, currentColor 1.25px, transparent 1.6px),
+    radial-gradient(circle, currentColor 0, currentColor 1.25px, transparent 1.6px);
+  background-position: 0 0.5px, 6px 0.5px, 12px 0.5px;
+  background-size: 3px 3px;
+  background-repeat: no-repeat;
 }
 
 #recent-file-panel-action-btn:hover {
@@ -5076,7 +6261,7 @@ footer.ty-footer .footer-item:active {
 
 #recent-file-panel-action-btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgb(167 192 128 / 30%);
+  box-shadow: 0 0 0 2px rgb(167 192 128 / 55%);
 }
 
 /* 最近文件查找框：含边框的 34px 盒模型，与「更多」
@@ -5095,7 +6280,7 @@ footer.ty-footer .footer-item:active {
 }
 
 #recent-file-panel-search-input:focus {
-  border-color: rgb(167 192 128 / 45%);
+  border-color: rgb(167 192 128 / 55%);
   background: rgb(255 255 255 / 6%);
   box-shadow: 0 0 0 2px rgb(167 192 128 / 14%);
 }
@@ -5140,7 +6325,7 @@ footer.ty-footer .footer-item:active {
    绿光环；展开态（aria-expanded）才换绿，颜色不滥用 */
 .megamenu-content .btn,
 .megamenu-menu-panel .btn {
-  color: #dfe8df;
+  color: var(--ep-text);
   background: rgb(255 255 255 / 5%);
   border: none;
   border-radius: var(--ep-radius-chip);
@@ -5153,7 +6338,7 @@ footer.ty-footer .footer-item:active {
 
 .megamenu-content .btn:hover,
 .megamenu-menu-panel .btn:hover {
-  color: #eef4ee;
+  color: var(--ep-text-bright);
   background-color: rgb(255 255 255 / 9%);
   box-shadow: 0 4px 10px -6px rgb(0 0 0 / 55%);
   transform: translateY(-1px);
@@ -5169,7 +6354,7 @@ footer.ty-footer .footer-item:active {
 .megamenu-content .btn:focus-visible,
 .megamenu-menu-panel .btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgb(167 192 128 / 30%);
+  box-shadow: 0 0 0 2px rgb(167 192 128 / 55%);
 }
 
 /* 长按钮（打开 / 导入 / 导出）：悬停轻抬 1px 并投出绿意落影，
@@ -5181,7 +6366,7 @@ footer.ty-footer .footer-item:active {
   padding: 12px 16px;
   font-family: var(--ep-font-body);
   font-size: 16px;
-  color: #dfe8df;
+  color: var(--ep-text);
   background: rgb(255 255 255 / 4%);
   border: none;
   border-radius: var(--ep-radius-block);
@@ -5194,7 +6379,7 @@ footer.ty-footer .footer-item:active {
 
 .megamenu-content .long-btn:hover,
 .megamenu-menu-panel .long-btn:hover {
-  color: #eef4ee;
+  color: var(--ep-text-bright);
   background-color: rgb(255 255 255 / 8%);
   box-shadow: 0 8px 18px -10px rgb(0 0 0 / 70%);
   transform: translateY(-1px);
@@ -5210,7 +6395,7 @@ footer.ty-footer .footer-item:active {
 .megamenu-content .long-btn:focus-visible,
 .megamenu-menu-panel .long-btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgb(167 192 128 / 30%);
+  box-shadow: 0 0 0 2px rgb(167 192 128 / 55%);
 }
 
 .megamenu-content .long-btn > span,
@@ -5246,7 +6431,7 @@ footer.ty-footer .footer-item:active {
 .megamenu-menu-panel .long-btn .preference-item-hint {
   display: block;
   margin-top: 2px;
-  color: var(--ep-text-faint);
+  color: var(--ep-text-secondary);
   font-size: 12px;
 }
 
@@ -5343,11 +6528,15 @@ footer.ty-footer .footer-item:active {
   color: var(--ep-text-secondary);
 }
 
+/* 表头：比正文小一档的 12px 半粗字加 0.08em 字距、次级字色，
+   上方留 8px 与查找框分开，底线加深一档，作为列标题收住表头 */
 #recent-file-panel thead th {
-  padding: 4px 14px 6px;
+  padding: 8px 14px 7px;
   color: var(--ep-text-secondary);
   font-size: 12px;
-  border-bottom: 1px solid var(--ep-line-2);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--ep-line-3);
 }
 
 #recent-file-panel tbody tr:hover td {
@@ -5355,11 +6544,11 @@ footer.ty-footer .footer-item:active {
 }
 
 #recent-file-panel tbody tr:hover td:first-child {
-  border-radius: 6px 0 0 6px;
+  border-radius: var(--ep-radius-chip) 0 0 var(--ep-radius-chip);
 }
 
 #recent-file-panel tbody tr:hover td:last-child {
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--ep-radius-chip) var(--ep-radius-chip) 0;
 }
 
 #recent-file-panel tbody tr:active td {
@@ -5419,18 +6608,18 @@ footer.ty-footer .footer-item:active {
    前缀 delete 全覆盖），挂在 li、样式作用于内层 a；
    浮层底 #1e2521 上 #ca7a7a 对比约 4.9:1，可读 */
 .dropdown-menu:not(.megamenu-menu-list) li[data-key^='delete'] > a {
-  color: #ca7a7a;
+  color: var(--ep-red);
 }
 
 .dropdown-menu:not(.megamenu-menu-list) li[data-key^='delete'] > a:hover,
 .dropdown-menu:not(.megamenu-menu-list) li[data-key^='delete'] > a:focus {
-  color: #e8a7a7;
+  color: var(--ep-red-hover);
   background-color: rgb(202 122 122 / 16%);
   box-shadow: inset 0 0 0 1px rgb(202 122 122 / 28%);
 }
 
 .dropdown-menu:not(.megamenu-menu-list) li[data-key^='delete'] > a:active {
-  color: #efb5b5;
+  color: var(--ep-red-active);
   background-color: rgb(202 122 122 / 22%);
   box-shadow: inset 0 0 0 1px rgb(202 122 122 / 32%);
   transform: scale(0.98);
@@ -5440,17 +6629,17 @@ footer.ty-footer .footer-item:active {
    且 data-key 挂在 a 自身而非外层 li，前缀 delete 够不到，需单独钩）：
    常态红图标，卡片底与兄弟按钮一致，悬停红染红环替代绿染 */
 .dropdown-menu .menu-item-container a.menu-style-btn[data-key='backspace'] {
-  color: #ca7a7a;
+  color: var(--ep-red);
 }
 
 .dropdown-menu .menu-item-container a.menu-style-btn[data-key='backspace']:hover {
-  color: #e8a7a7;
+  color: var(--ep-red-hover);
   background-color: rgb(202 122 122 / 16%);
   box-shadow: inset 0 0 0 1px rgb(202 122 122 / 28%);
 }
 
 .dropdown-menu .menu-item-container a.menu-style-btn[data-key='backspace']:active {
-  color: #efb5b5;
+  color: var(--ep-red-active);
   background-color: rgb(202 122 122 / 22%);
 }
 
@@ -5459,18 +6648,18 @@ footer.ty-footer .footer-item:active {
    前缀 delete 的 data-key 规则够不到；浮层底色与编辑器菜单相同，
    红档数值直接复用（常态 4.9:1 可读） */
 #file-menu li[data-action='delete'] > a {
-  color: #ca7a7a;
+  color: var(--ep-red);
 }
 
 #file-menu li[data-action='delete'] > a:hover,
 #file-menu li[data-action='delete'] > a:focus {
-  color: #e8a7a7;
+  color: var(--ep-red-hover);
   background-color: rgb(202 122 122 / 16%);
   box-shadow: inset 0 0 0 1px rgb(202 122 122 / 28%);
 }
 
 #file-menu li[data-action='delete'] > a:active {
-  color: #efb5b5;
+  color: var(--ep-red-active);
   background-color: rgb(202 122 122 / 22%);
   box-shadow: inset 0 0 0 1px rgb(202 122 122 / 32%);
   transform: scale(0.98);
@@ -5480,18 +6669,18 @@ footer.ty-footer .footer-item:active {
    indent_all_fences，语言包内唯一带危险标记的菜单项；插件子菜单复用
    dropdown-menu 类，红档三态数值与 delete 前缀规则一致 */
 .dropdown-menu:not(.megamenu-menu-list) li[data-key='indent_all_fences'] > a {
-  color: #ca7a7a;
+  color: var(--ep-red);
 }
 
 .dropdown-menu:not(.megamenu-menu-list) li[data-key='indent_all_fences'] > a:hover,
 .dropdown-menu:not(.megamenu-menu-list) li[data-key='indent_all_fences'] > a:focus {
-  color: #e8a7a7;
+  color: var(--ep-red-hover);
   background-color: rgb(202 122 122 / 16%);
   box-shadow: inset 0 0 0 1px rgb(202 122 122 / 28%);
 }
 
 .dropdown-menu:not(.megamenu-menu-list) li[data-key='indent_all_fences'] > a:active {
-  color: #efb5b5;
+  color: var(--ep-red-active);
   background-color: rgb(202 122 122 / 22%);
   box-shadow: inset 0 0 0 1px rgb(202 122 122 / 32%);
   transform: scale(0.98);
@@ -5524,7 +6713,7 @@ footer.ty-footer .footer-item:active {
 
 #spell-check-panel input:focus {
   background: rgb(255 255 255 / 6%);
-  border-color: rgb(167 192 128 / 45%);
+  border-color: rgb(167 192 128 / 55%);
   box-shadow: 0 0 0 3px rgb(167 192 128 / 12%);
 }
 
@@ -5599,7 +6788,7 @@ body #spell-check-panel {
   transform-origin: 0 50%;
   transition: background-color var(--ep-speed) var(--ep-ease),
     color var(--ep-speed) var(--ep-ease),
-    transform 150ms var(--ep-ease-out);
+    transform var(--ep-speed) var(--ep-ease-out);
 }
 
 .typora-quick-open-item:hover {
@@ -5662,7 +6851,7 @@ body #spell-check-panel {
   font-size: 12px;
   background: transparent;
   border: 1px solid var(--ep-line-3);
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   transition: background-color var(--ep-speed) var(--ep-ease),
     color var(--ep-speed) var(--ep-ease),
     border-color var(--ep-speed) var(--ep-ease),
@@ -5740,19 +6929,63 @@ body #spell-check-panel {
   padding-bottom: 16px;
 }
 
-/* 悬停提示框：统一深色圆角卡片，文字、边框与投影跟随主题 */
+/* 悬停提示框：圆角卡片，文字、边框与投影跟随主题；
+   字体跟随菜单 UI，提示是界面文字，与触发它的按钮、菜单同字体 */
 .ty-tooltip {
   padding: 4px 8px;
   color: var(--ep-text);
-  font-family: var(--ep-font-body);
+  font-family: var(--ep-font-ui);
   font-size: 12px;
   line-height: 1.4;
   background: var(--ep-bg-popover);
   border: 1px solid var(--ep-line-2);
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   box-shadow: 0 4px 14px rgb(0 0 0 / 45%);
   -webkit-filter: none;
   filter: none;
+}
+
+/* --------------------------------------------------------------------------
+   界面字体补齐：下列部件原先不在三类字体变量的覆盖范围内，继承
+   Typora 默认的系统字体。按既定分工归位，切换字体方案时与全局同步
+   -------------------------------------------------------------------------- */
+
+/* 侧栏搜索框、文件信息面板、文件列表的加载与超量提示：界面字体 */
+#file-library-search-input,
+#file-info-content,
+#file-library .sidebar-loading-template,
+#file-library #sidebar-loading-template {
+  font-family: var(--ep-font-ui);
+}
+
+/* 缩放提示、底部块类型提示、预览模式按钮，以及快速打开面板（文件名与
+   路径，和文件树同字体）：界面字体 */
+#zoom-hint,
+#bottom-hint,
+#ty-preview-pill,
+#typora-quick-open {
+  font-family: var(--ep-font-ui);
+}
+
+/* 查找面板的替换、全部按钮与结果提示行，超量文件提示，保存失败横幅：
+   面板内其余文字本就用正文字体，说明与输入随同 */
+#md-searchpanel #search-panel-replaceall-btn,
+#md-searchpanel #search-panel-replace-btn,
+#md-searchpanel #searchpanel-msg,
+#ty-oversize-body,
+#save-error-banner {
+  font-family: var(--ep-font-body);
+}
+
+/* 快速打开面板与超量文件提示里的按钮：界面字体，与弹窗按钮一致 */
+#typora-quick-open .btn,
+#ty-oversize-body .btn {
+  font-family: var(--ep-font-ui);
+}
+
+/* 自动补全候选（代码语言名等记号）：代码字体 */
+.auto-suggest-container {
+  font-family: var(--ep-font-code);
 }
 
 /* 导出提示：顶部居中的悬浮卡片。
@@ -5793,7 +7026,7 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
   text-align: left;
   background: var(--ep-bg-popover);
   border: 1px solid var(--ep-line-2);
-  border-radius: 12px;
+  border-radius: var(--ep-radius-table);
   box-shadow: 0 18px 48px rgb(0 0 0 / 48%),
     0 0 0 1px rgb(255 255 255 / 5%),
     0 8px 24px rgb(167 192 128 / 8%);
@@ -5948,7 +7181,7 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
 
 #md-notification .md-notification-content .btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgb(167 192 128 / 25%);
+  box-shadow: 0 0 0 2px rgb(167 192 128 / 55%);
 }
 
 #md-notification-more-btn {
@@ -6004,7 +7237,7 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
   height: auto !important;
   max-height: none !important;
   padding: 10px 12px !important;
-  background: var(--ep-bg-raised);
+  background: var(--ep-bg-popover);
   border: 1px solid var(--ep-line-2);
   border-radius: var(--ep-radius-block);
   box-shadow: 0 12px 30px rgb(0 0 0 / 45%);
@@ -6129,7 +7362,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 #md-searchpanel #searchpanel-msg .searchpanel-msg-btn {
   margin-left: 0;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   color: var(--ep-text-secondary);
   cursor: pointer;
   transition: background-color var(--ep-speed) var(--ep-ease),
@@ -6171,7 +7404,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   inset: 0;
   background: rgb(167 192 128 / 8%);
   border: 1px solid rgb(167 192 128 / 18%);
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   transition: background-color var(--ep-speed) var(--ep-ease),
     border-color var(--ep-speed) var(--ep-ease),
     transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -6185,7 +7418,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 /* 按压：整枚面片连同文字压到 0.96，70ms 快进；松开 200ms 弹回带轻微回弹 */
 #md-searchpanel .search-type-selection:active::before {
   background: rgb(167 192 128 / 20%);
-  border-color: rgb(167 192 128 / 45%);
+  border-color: rgb(167 192 128 / 55%);
   transform: scale(0.96);
   transition-duration: 70ms;
 }
@@ -6289,7 +7522,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 }
 
 #md-searchpanel input::placeholder {
-  color: var(--ep-text-faint);
+  color: var(--ep-text-secondary);
 }
 
 #md-searchpanel input:focus,
@@ -6306,7 +7539,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   color: var(--ep-text-faint);
   background: transparent;
   border: none !important;
-  border-radius: 4px;
+  border-radius: var(--ep-radius-tip);
   opacity: 1;
   transform: translateY(-50%);
   transition: background-color var(--ep-speed) var(--ep-ease),
@@ -6382,7 +7615,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   font-size: 12px;
   line-height: 1 !important;
   text-align: center !important;
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   cursor: pointer;
   transition: background-color var(--ep-speed) var(--ep-ease),
     color var(--ep-speed) var(--ep-ease),
@@ -6449,7 +7682,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 /* 悬停取页签关闭叉同款关闭语义：哑光玫瑰面 + 红图标，摇动动画在
    reduced-motion 块；按下与页签同档 0.88 */
 #md-searchpanel .close-btn:hover {
-  color: #e8a7a7;
+  color: var(--ep-red-hover);
   background-color: rgb(202 122 122 / 16%);
 }
 
@@ -6516,8 +7749,8 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 }
 
 /* 整窗卡片：沿用主窗口的 8px 边距、16px 圆角、描边环与分层投影。
-   窗底与菜单卡、内容卡同用 --ep-bg-card：窗内融为一张整面，双卡
-   仅以描边环与投影勾出轮廓；窗体仍以描边与投影浮于页面地面
+   窗底与导航面、内容面同用 --ep-bg-card：窗内融为一张整面，
+   只有导航凹面带一圈细描边；窗体以描边与投影浮于页面地面
    （--ep-bg-window）之上 */
 .ty-preferences .window {
   top: 8px;
@@ -6626,7 +7859,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='20.5' y1='12' x2='4' y2='12'/%3E%3Cpolyline points='10.5 18.5 4 12 10.5 5.5'/%3E%3C/svg%3E") center / contain no-repeat;
   opacity: 0;
   transform: translateX(12px);
-  transition: opacity 0.15s var(--ep-ease),
+  transition: opacity var(--ep-speed) var(--ep-ease),
     color var(--ep-speed) var(--ep-ease),
     transform 0.2s var(--ep-ease-out);
   pointer-events: none;
@@ -6653,7 +7886,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
    文字右移让位，箭头延迟 40ms 跟进，形成先后节奏；
    按下时文字稍回撤、箭头收拢；点击即返回文档 */
 .ty-preferences .window-header-title:hover h2 {
-  color: #fff;
+  color: var(--ep-text-bright);
   transform: translateX(16px);
 }
 
@@ -6786,9 +8019,10 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   overflow: hidden;
 }
 
-/* 左栏：与右栏同构的浮卡，但叠 4% 白染面作导航面，导航与内容
-   左右分区各一色（暗色下以提亮表达分区）；描边环收到 6%，投影
-   减档，分区语义交给色差，不再靠阴影分出主次 */
+/* 左栏：导航凹面。叠 4% 白染面作导航面（暗色下以提亮表达分区），
+   外缘只留一圈 7% 细描边定边，不设投影与内高光：
+   窗体已经是一张带投影的浮卡，卡内再用投影分层会叠成三层阴影，
+   分区语义交给色差与这一圈细线 */
 .ty-preferences .pane-sm.sidebar {
   flex: 0 0 240px;
   width: 240px;
@@ -6798,11 +8032,8 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   padding: 12px 0 16px;
   background: rgb(255 255 255 / 4%);
   border: 0;
-  border-radius: 14px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 6%),
-    inset 0 1px 0 rgb(255 255 255 / 5%),
-    0 8px 20px rgb(0 0 0 / 32%),
-    0 10px 24px rgb(167 192 128 / 5%);
+  border-radius: var(--ep-radius-code);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 7%);
   overflow-y: auto;
 }
 
@@ -6820,12 +8051,19 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   padding: 10px 14px 12px;
 }
 
+/* Typora 的平台样式把查找框的定位容器设为 overflow:hidden，聚焦光环被
+   裁到只剩圆角外的四个直角小块；放开裁切，光环沿圆角完整显示 */
+.ty-preferences .list-group-header > div {
+  overflow: visible;
+}
+
 .ty-preferences .list-group-content {
   padding: 0 10px;
   overflow: visible;
 }
 
-/* 搜索框：微光底与绿色聚焦环；字体跟随菜单 UI */
+/* 搜索框：微光底与绿色聚焦环；字体跟随菜单 UI；
+   底色比导航面深一档，属凹面，不设顶部内高光 */
 .ty-preferences .search-input {
   box-sizing: border-box;
   width: 100%;
@@ -6841,19 +8079,18 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   border: 1px solid var(--ep-line-1);
   border-radius: 8px;
   outline: 0;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
   transition: background-color var(--ep-speed) var(--ep-ease),
     border-color var(--ep-speed) var(--ep-ease),
     box-shadow var(--ep-speed) var(--ep-ease);
 }
 
 .ty-preferences .search-input::placeholder {
-  color: var(--ep-text-faint);
+  color: var(--ep-text-secondary);
 }
 
 .ty-preferences .search-input:focus {
   background: rgb(255 255 255 / 9%);
-  border-color: rgb(167 192 128 / 45%);
+  border-color: rgb(167 192 128 / 55%);
   box-shadow: 0 0 0 3px rgb(167 192 128 / 10%);
 }
 
@@ -6915,6 +8152,8 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 
 /* 导航：40px 行高、9px 圆角、悬停白 4%、选中绿染 + 内描边 */
 .ty-preferences .nav-group-item {
+  position: relative;
+  z-index: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -6936,24 +8175,58 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
     transform 80ms ease-out;
 }
 
+/* 选中衬底：绝对定位铺满条目的内边距盒，压在文字与图标之下；
+   常态透明，选中时淡入 */
+.ty-preferences .nav-group-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgb(167 192 128 / 18%), rgb(167 192 128 / 9%));
+  opacity: 0;
+  transition: opacity var(--ep-speed) var(--ep-ease);
+  pointer-events: none;
+}
+
 .ty-preferences .nav-group-item:hover {
   color: var(--ep-text);
   background: rgb(255 255 255 / 4%);
 }
 
-/* 偏好侧栏按压：绿染加深一档，左锚点轻缩（置于 hover 后，压下时胜出） */
-.ty-preferences .nav-group-item:active {
-  color: #f4f8f0;
-  background: linear-gradient(90deg, rgb(167 192 128 / 24%), rgb(167 192 128 / 13%));
-  border-color: rgb(167 192 128 / 24%);
+/* 偏好侧栏按压（未选中的条目）：沿用悬停的底色、再深一档，
+   左锚点轻缩。按下不换色相，绿染只属于选中态，一次点击因此
+   只在松开后出现一次由灰到绿的过渡。选择器多带 .list-group-content：
+   Typora 设置页自带的 .light .nav-group-item:active 排在主题样式之后，
+   特异性相同时压下会把底色换成近白色，这里抬高特异性使按压底色
+   在按下期间始终生效 */
+.ty-preferences .list-group-content .nav-group-item:active:not(.active) {
+  color: var(--ep-text);
+  background: rgb(255 255 255 / 6%);
   transform: scale(0.985);
 }
 
-.ty-preferences .nav-group-item.active {
-  color: #f4f8f0;
-  background: linear-gradient(90deg, rgb(167 192 128 / 18%), rgb(167 192 128 / 9%));
+/* 选中项：衬底淡入，内描边转亮，文字取正文字色；条目自身保持透明，
+   悬停与按压的灰底不会再叠到绿染上。通体填色，不设顶部内高光：
+   40px 高的条目上，高光线会读成描边与填色之间没填满的缝隙 */
+.ty-preferences .list-group-content .nav-group-item.active {
+  color: var(--ep-text);
+  background: transparent;
   border-color: rgb(167 192 128 / 18%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
+}
+
+.ty-preferences .list-group-content .nav-group-item.active::before {
+  opacity: 1;
+}
+
+/* 选中的条目被按下：绿染衬底与内描边加深一档，同一色相，
+   松开即恢复 */
+.ty-preferences .list-group-content .nav-group-item.active:active {
+  border-color: rgb(167 192 128 / 22%);
+}
+
+.ty-preferences .list-group-content .nav-group-item.active:active::before {
+  background: linear-gradient(90deg, rgb(167 192 128 / 22%), rgb(167 192 128 / 12%));
 }
 
 .ty-preferences .nav-group-item .icon {
@@ -6983,18 +8256,16 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   color: var(--ep-green-bright);
 }
 
-/* 右栏：独立浮动卡片，四周留出内缩距离，边框与阴影不压住外层窗口描边 */
+/* 右栏：内容主面，与窗体同一张卡面，不描边不投影；
+   四周只留内缩距离，与左栏隔开 */
 .ty-preferences .pane {
   flex: 1 1 auto;
   margin: 10px 10px 10px 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--ep-radius-code);
   overflow-y: auto;
   background: var(--ep-bg-card);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 6%),
-    inset 0 1px 0 rgb(255 255 255 / 5%),
-    0 8px 20px rgb(0 0 0 / 32%),
-    0 10px 24px rgb(167 192 128 / 5%);
+  box-shadow: none;
   scrollbar-gutter: stable;
   font-family: var(--ep-font-body);
   font-size: 17px;
@@ -7022,7 +8293,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 .ty-preferences .content h3 {
   margin: 24px 0 32px;
   padding-left: 0;
-  color: #eef4ea;
+  color: var(--ep-text);
   font-family: var(--ep-font-body);
   font-size: 30px;
   font-weight: 400;
@@ -7053,7 +8324,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   position: relative;
   margin: 0;
   padding-left: 14px;
-  color: #e2ebdd;
+  color: var(--ep-text);
   font-family: var(--ep-font-body);
   font-size: 18px;
   font-weight: 400;
@@ -7108,7 +8379,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 .ty-preferences .inline-hint,
 .ty-preferences .input-group-header-hint,
 .ty-preferences .label-hint {
-  color: #8b9790;
+  color: var(--ep-text-faint);
   font-family: var(--ep-font-body);
   font-size: 16px;
   font-weight: 400;
@@ -7122,7 +8393,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 
 .ty-preferences .label-hint,
 .ty-preferences .label-hint .icon {
-  color: #8b9790;
+  color: var(--ep-text-faint);
 }
 
 .ty-preferences .label-hint svg {
@@ -7317,7 +8588,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   font-size: 17px;
   font-weight: 400;
   background-color: var(--ep-bg-popover);
-  border: 1px solid rgb(255 255 255 / 13%);
+  border: 1px solid var(--ep-line-3);
   border-radius: 8px;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
   transition: background-color var(--ep-speed) var(--ep-ease),
@@ -7342,7 +8613,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   min-height: 38px;
   padding: 0 40px;
   color-scheme: dark;
-  color: #dfe8df;
+  color: var(--ep-text);
   font-size: 17px;
   font-weight: 400;
   line-height: 38px;
@@ -7352,7 +8623,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   accent-color: var(--ep-green);
   border-radius: 8px;
   box-shadow: none;
-  border-color: rgb(255 255 255 / 13%);
+  border-color: var(--ep-line-3);
   background-color: var(--ep-bg-popover);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M2 2 10 2 6 7Z' fill='%23939f98'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -7470,7 +8741,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   margin-top: 6px !important;
   padding: 6px 12px !important;
   background-color: var(--ep-bg-popover) !important;
-  border: 1px solid rgb(255 255 255 / 13%) !important;
+  border: 1px solid var(--ep-line-3) !important;
   border-radius: 8px !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%) !important;
 }
@@ -7503,10 +8774,16 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   width: max-content;
   min-width: 300px;
   max-width: min(480px, 92vw);
-  background: var(--ep-bg-raised);
+  background: var(--ep-bg-popover);
   border: 1px solid var(--ep-line-2);
-  border-radius: 12px;
+  border-radius: var(--ep-radius-table);
   box-shadow: var(--ep-shadow-float);
+}
+
+/* 长列表（语言等）展开后列表可滚动，但不显示滚动条；
+   滚轮与方向键照常滚动 */
+.ty-preferences select::picker(select) {
+  scrollbar-width: none;
 }
 
 /* 只在展开时播放入场动画，关闭立即结束，避免点空白处时闪烁 */
@@ -7543,11 +8820,18 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   position: relative;
 }
 
+/* 展开的选项：透明描边作留白，左右各 2px、上下各 4px，透出列表底色；
+   底色只铺内边距盒，底色带因此比选项盒左右各窄 2px、上下各矮 4px，
+   相邻两条底色带之间留出 8px。留白不引用任何具体底色，列表底色换档
+   时不会显出描边；外圆角写成「8px / 10px」，裁到内边距盒后是 6px */
 .ty-preferences select:open option {
   min-height: 34px;
-  padding: 7px 30px 7px 12px;
+  padding: 5px 30px 5px 12px;
   white-space: nowrap;
-  border: 2px solid var(--ep-bg-raised);
+  border: 4px solid transparent;
+  border-left-width: 2px;
+  border-right-width: 2px;
+  border-radius: 8px / 10px;
   background-clip: padding-box;
 }
 
@@ -7558,16 +8842,12 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 .ty-preferences select option:checked:focus {
   color: var(--ep-green-bright);
   background-color: rgb(167 192 128 / 18%);
-  box-shadow: inset 0 2px 0 var(--ep-bg-raised),
-    inset 0 -2px 0 var(--ep-bg-raised);
 }
 
-.ty-preferences select option:hover:not(:checked),
+.ty-preferences select option:hover:not(:checked):not(:disabled),
 .ty-preferences select option:focus:not(:checked) {
   color: var(--ep-text);
   background-color: rgb(255 255 255 / 8%);
-  box-shadow: inset 0 2px 0 var(--ep-bg-raised),
-    inset 0 -2px 0 var(--ep-bg-raised);
 }
 
 /* 选中标记为绿色圆点，置于行尾 */
@@ -7596,13 +8876,13 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 .ty-preferences textarea:focus {
   animation: none !important;
   border-radius: 8px !important;
-  border-color: rgb(167 192 128 / 50%) !important;
+  border-color: rgb(167 192 128 / 55%) !important;
   box-shadow: 0 0 0 3px rgb(167 192 128 / 10%) !important;
   outline: 0 !important;
 }
 
 .ty-preferences .search-input:focus {
-  border-color: rgb(167 192 128 / 50%) !important;
+  border-color: rgb(167 192 128 / 55%) !important;
   box-shadow: 0 0 0 3px rgb(167 192 128 / 10%) !important;
 }
 
@@ -7613,13 +8893,13 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 .ty-preferences select:focus:not(:open) {
   animation: none !important;
   border-radius: 8px !important;
-  border-color: rgb(255 255 255 / 13%) !important;
+  border-color: var(--ep-line-3) !important;
   box-shadow: none !important;
   outline: 0 !important;
 }
 
 .ty-preferences select:focus-visible:not(:open) {
-  border-color: rgb(167 192 128 / 50%) !important;
+  border-color: rgb(167 192 128 / 55%) !important;
   box-shadow: 0 0 0 3px rgb(167 192 128 / 10%) !important;
 }
 
@@ -7649,7 +8929,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 .ty-preferences select:open {
   color: var(--ep-green-bright);
   background-color: color-mix(in srgb, var(--ep-green) 16%, var(--ep-bg-popover));
-  border-color: rgb(167 192 128 / 44%);
+  border-color: rgb(167 192 128 / 55%);
   box-shadow: 0 0 0 3px rgb(167 192 128 / 12%) !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M2 6 10 6 6 1Z' fill='%23aecb96'/%3E%3C/svg%3E");
 }
@@ -7816,10 +9096,10 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 .ty-preferences .btn-split-left {
   padding: 0 30px 0 14px;
   border-radius: 8px;
-  color: #dfe8df;
+  color: var(--ep-text);
   background-color: var(--ep-bg-popover);
   background-image: none;
-  border-color: rgb(255 255 255 / 13%);
+  border-color: var(--ep-line-3);
   box-shadow: none;
 }
 
@@ -7858,7 +9138,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 /* 分体按钮的预设下拉：深色底 + 绿色悬停，与全局浮层同一套样式 */
 .ty-preferences .dropdown-menu {
   padding: 6px;
-  border-radius: 10px;
+  border-radius: var(--ep-radius-block);
 }
 
 .ty-preferences .dropdown-menu li {
@@ -7901,7 +9181,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 .ty-preferences .export-item.active {
   color: var(--ep-text);
   background: var(--ep-hover-green-strong);
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
 }
 
 /* 导出页：原生灰底（export-detail 与列表控制条）压回透明；组布局
@@ -7930,7 +9210,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
    页由此获得 30px 字形与 24px 上距，首标题 4px 特例优先级更高 */
 .ty-preferences h3.panel-header {
   margin: 24px 0 32px;
-  color: #eef4ea;
+  color: var(--ep-text);
   font-family: var(--ep-font-body);
   font-size: 30px;
   font-weight: 400;
@@ -7996,7 +9276,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   width: 24px;
   height: 24px;
   margin: 0 1px;
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   opacity: 1;
   color: var(--ep-text-secondary);
   transition: background-color var(--ep-speed) var(--ep-ease),
@@ -8017,10 +9297,16 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 
 .ty-preferences .modal-content {
   color: var(--ep-text);
-  background: var(--ep-bg-raised);
+  background: var(--ep-bg-popover);
   border: 1px solid var(--ep-line-2);
   border-radius: var(--ep-radius-block);
   box-shadow: var(--ep-shadow-float);
+}
+
+/* 弹窗内的输入框：底色比弹窗低一档，输入面靠底色差与描边可辨 */
+.ty-preferences .modal-content input:not([type='checkbox']):not([type='radio']),
+.ty-preferences .modal-content textarea {
+  background-color: var(--ep-bg-raised);
 }
 
 .ty-preferences .modal-title {
@@ -8041,18 +9327,18 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   color: var(--ep-text);
   line-height: 24px;
   background-color: var(--ep-bg-popover);
-  border: 1px solid rgb(255 255 255 / 9%);
+  border: 1px solid var(--ep-line-2);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
 }
 
 .ty-preferences .input-group-content > .row:not(:has(*)):has(+ .row > span > button) {
-  border-radius: 10px 10px 0 0;
+  border-radius: var(--ep-radius-block) var(--ep-radius-block) 0 0;
   border-bottom: 0;
 }
 
 .ty-preferences .input-group-content > .row:not(:has(*)) + .row:has(> span > button) {
   margin-top: -9px !important;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 var(--ep-radius-block) var(--ep-radius-block);
   border-top: 0;
   box-shadow: none;
 }
@@ -8066,8 +9352,8 @@ body:has(#root.ty-preferences) .input-autocomplete {
   font-family: var(--ep-font-body);
   font-size: 17px;
   background-color: var(--ep-bg-popover);
-  border: 1px solid rgb(255 255 255 / 13%);
-  border-radius: 12px;
+  border: 1px solid var(--ep-line-3);
+  border-radius: var(--ep-radius-table);
   box-shadow: var(--ep-shadow-float);
 }
 
@@ -8090,16 +9376,55 @@ body:has(#root.ty-preferences) .input-autocomplete-row.active {
   background-color: rgb(167 192 128 / 14%);
 }
 
-/* 搜索命中：抹掉原生逐元素色块（半截、缺圆角、互相叠色），
-   在整个设置组上画一条全宽圆角绿带，标签与控件一起进带 */
+/* 搜索命中分两层：所在的设置组铺一条 5% 圆角绿带，命中的元素自身
+   再铺一档圆角色块（组标题命中 8%，行或控件命中 12%）；组标题与
+   组内的行同时命中时，行再叠 8%，两层都看得见。命中行只包住自身
+   内容，宽度随内容，左右各让出 10px，内容位置不变 */
 .ty-preferences .search-hit,
 .ty-preferences .content tr.search-hit {
-  background: transparent !important;
+  background-color: transparent !important;
 }
 
 .ty-preferences .input-group:has(.search-hit) {
-  background-color: rgb(167 192 128 / 22%);
-  border-radius: 10px;
+  background-color: rgb(167 192 128 / 5%);
+  border-radius: var(--ep-radius-block);
+}
+
+.ty-preferences .input-group.search-hit {
+  background-color: rgb(167 192 128 / 8%) !important;
+}
+
+.ty-preferences .search-hit:not(.input-group):not(.search-hit .search-hit),
+.ty-preferences .content tr.search-hit:not(.search-hit .search-hit) {
+  background-color: rgb(167 192 128 / 12%) !important;
+  border-radius: 8px;
+}
+
+.ty-preferences .search-hit .search-hit:not(.input-group) {
+  background-color: rgb(167 192 128 / 8%) !important;
+  border-radius: 6px;
+}
+
+.ty-preferences .content .row.search-hit:not(tr) {
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: max-content;
+  padding-left: 10px;
+  padding-right: 10px;
+  margin-left: -10px;
+}
+
+/* 查找期间左栏条目按命中变淡是 Typora 的逻辑，但它把第一页
+   （data-index 0）的第二份内容节点也计了进去，命中数被清零，
+   有命中的「文件」也被变淡；这里按各页内容的真实命中恢复亮度 */
+.ty-preferences .pane-group.on-performance-search:has(.content[data-index='0'] .search-hit) .nav-group-item[data-index='0'],
+.ty-preferences .pane-group.on-performance-search:has(.content[data-index='1'] .search-hit) .nav-group-item[data-index='1'],
+.ty-preferences .pane-group.on-performance-search:has(.content[data-index='2'] .search-hit) .nav-group-item[data-index='2'],
+.ty-preferences .pane-group.on-performance-search:has(.content[data-index='3'] .search-hit) .nav-group-item[data-index='3'],
+.ty-preferences .pane-group.on-performance-search:has(.content[data-index='4'] .search-hit) .nav-group-item[data-index='4'],
+.ty-preferences .pane-group.on-performance-search:has(.content[data-index='5'] .search-hit) .nav-group-item[data-index='5'],
+.ty-preferences .pane-group.on-performance-search:has(.content[data-index='6'] .search-hit) .nav-group-item[data-index='6'] {
+  opacity: 1;
 }
 
 /* 许可证信息：清除原生内联的灰色底块及其 8px 附加内边距；
@@ -8139,11 +9464,11 @@ body:has(#root.ty-preferences) .input-autocomplete-row.active {
      幽灵档 0.35 与页脚工具行未悬停档同值，悬停胶囊整行全亮 */
   padding: 4px;
   gap: 2px !important;
-  background: rgb(26 31 28 / 92%);
+  background: rgb(33 40 36 / 92%);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border: 1px solid rgb(255 255 255 / 8%);
-  border-radius: 10px;
+  border: 1px solid var(--ep-line-2);
+  border-radius: var(--ep-radius-block);
   box-shadow: 0 10px 22px rgb(0 0 0 / 38%),
     0 2px 6px rgb(0 0 0 / 24%),
     inset 0 1px 0 rgb(255 255 255 / 5%);
@@ -8407,7 +9732,7 @@ body #plugin-window-tab .tab-container.active::before {
    × 的两道横杠用 currentColor 绘制，改 color 即改图标颜色 */
 body #plugin-window-tab .close-button:hover {
   border-radius: var(--ep-radius-tip);
-  color: #e8a7a7;
+  color: var(--ep-red-hover);
   background-color: rgb(202 122 122 / 16%);
 }
 
@@ -8570,12 +9895,12 @@ body.typora-export .typora-export-sidebar .outline-content .outline-children {
 }
 
 /* 层级缩进与参考线：编辑器把每级 14px 缩进挂在子级 ul 上并画 1px
-   极淡参考线（body:not(.no-collapse-outline) 前缀规则，导出页
+   参考线（body:not(.no-collapse-outline) 前缀规则，导出页
    落空），这里在导出作用域补出同几何，树形与编辑器一致 */
 body.typora-export .typora-export-sidebar .outline-content ul.outline-children {
   margin: 0 0 0 14px;
   padding-left: 8px;
-  border-left: 1px solid var(--ep-line-1);
+  border-left: 1px solid var(--ep-line-2);
 }
 
 /* label 颜色不在导出作用域覆写：编辑器的逐级章节色规则
@@ -8602,7 +9927,7 @@ body.typora-export .typora-export-sidebar .outline-content .outline-item-active 
 }
 
 body.typora-export .typora-export-sidebar .outline-content .outline-item:hover .outline-label {
-  color: #d8e0db !important;
+  color: var(--ep-text-bright) !important;
   text-decoration: underline;
   text-decoration-color: var(--ep-green);
   text-decoration-thickness: 2px;
@@ -8750,11 +10075,10 @@ body.typora-export .outline-content .outline-h6 > .outline-item .outline-label::
   }
 }
 
-/* 独行公式（单行 $$..$$ 直接写在正文行）：Typora 按行内公式记
-   录，独占一行的这种公式与块级公式同一节奏；判别特征是
-   only-child（所在段落只有这一枚行内元素），段内混排的行内公
-   式不受影响；阅读态只呈现公式本身，不套代码卡，进入编辑态
-   才出现源码卡，卡底预留实时预览浮层的位置 */
+/* 独行公式（单行 $$..$$ 独占正文行）：Typora 按行内公式记录，独占
+   一行的这种公式与块级公式同一节奏。判别特征是 only-child：Typora
+   把段落里的普通文字包在 span.md-plain 里，只有公式独占一行时它才
+   是所在段落唯一的元素。阅读态只呈现公式本身，不套代码卡 */
 #write .md-inline-math:only-child {
   display: block;
   margin: 0 0 2rem;
@@ -8765,20 +10089,129 @@ body.typora-export .outline-content .outline-h6 > .outline-item .outline-label::
   margin: 0;
 }
 
+/* 独行公式编辑态：与块级公式的编辑面板同一副样子。卡片取代码底色，
+   一档发丝线加中档投影；自上而下四行：起始 $$、源码、结束 $$、排版结果。
+   排版结果取面板色，排在卡片常规流里，与源码相距 12px，卡片高度
+   随公式长度增长。源码左对齐，公式居中 */
 #write .md-inline-math:only-child.md-expand {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px 16px 16px;
+  text-align: left;
   background: var(--ep-bg-code);
-  border: 1px solid var(--ep-line-2);
+  border: 1px solid var(--ep-line-1);
   border-radius: var(--ep-radius-code);
-  box-shadow: var(--ep-shadow-embed);
-  padding: 1.25rem 16px 4rem;
+  box-shadow: var(--ep-shadow-block);
 }
 
-/* 编辑态源码：原生紫在深底不可读，换成主题语法紫 */
-#write .md-inline-math:only-child script {
-  color: var(--ep-purple);
+/* Typora 把源码与排版结果装在同一枚行内容器里，且排版结果排在源码
+   之前。容器只保留结构，两者直接成为卡片的子项，再按次序排列 */
+#write .md-inline-math:only-child.md-expand .md-inline-math-container {
+  display: contents;
 }
-/* 行内公式编辑时的实时预览浮层：水平居中于公式块，菱形指针
-   随浮层居中，浮层落在源码卡底部预留区内 */
+
+#write .md-inline-math:only-child.md-expand > .md-before {
+  order: 0;
+}
+
+#write .md-inline-math:only-child.md-expand .md-inline-math-container > script {
+  order: 1;
+}
+
+#write .md-inline-math:only-child.md-expand > .md-after,
+#write .md-inline-math:only-child.md-expand > .md-math-after-sym {
+  order: 2;
+}
+
+/* 公式末尾的占位元素只装一个零宽字符，纵排后独占一行，行高归零 */
+#write .md-inline-math:only-child.md-expand > .md-math-after-sym {
+  line-height: 0;
+}
+
+#write .md-inline-math:only-child.md-expand .md-inline-math-container > mjx-container {
+  order: 3;
+  display: block !important;
+  padding: 8px 12px;
+  margin-top: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+  background: var(--ep-bg-panel);
+  border: 1px solid var(--ep-line-1);
+  border-radius: var(--ep-radius-block);
+}
+
+/* 编辑态源码：原生紫在深底不可读，换成代码块的语法紫 */
+#write .md-inline-math.md-expand script {
+  color: var(--ep-code-purple);
+}
+
+/* 行内公式编辑态（公式夹在文字之间）：排成一张行内卡。上行并排
+   $$、源码与 $$，下行是排版结果面，与上行相距 12px。卡片以首行
+   基线嵌在句子里，前后文字与源码齐线；卡片随预览增高，后文接在
+   卡片之后并顺延到预览下方。源码过长时卡片落到下一行并在行内换行。
+   行内卡靠描边定边，不另加投影。四边内边距同为 10px：点开时源码
+   整段选中，高亮铺满首行的行盒，上方留白因此与左右、下方等距 */
+#write .md-inline-math.md-expand:not(:only-child) {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, max-content) auto auto;
+  align-items: baseline;
+  padding: 10px;
+  text-align: left;
+  vertical-align: baseline;
+  background: var(--ep-bg-code);
+  border: 1px solid var(--ep-line-1);
+  border-radius: var(--ep-radius-code);
+}
+
+#write .md-inline-math.md-expand:not(:only-child) .md-inline-math-container {
+  display: contents;
+}
+
+#write .md-inline-math.md-expand:not(:only-child) > .md-before {
+  grid-area: 1 / 1;
+}
+
+#write .md-inline-math.md-expand:not(:only-child) .md-inline-math-container > script {
+  grid-area: 1 / 2;
+  overflow-wrap: anywhere;
+}
+
+#write .md-inline-math.md-expand:not(:only-child) > .md-after {
+  grid-area: 1 / 3;
+}
+
+#write .md-inline-math.md-expand:not(:only-child) > .md-math-after-sym {
+  grid-area: 1 / 4;
+}
+
+#write .md-inline-math.md-expand:not(:only-child) .md-inline-math-container > mjx-container {
+  grid-area: 2 / 1 / 3 / -1;
+  display: block !important;
+  min-width: 0;
+  padding: 8px 12px;
+  margin-top: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+  background: var(--ep-bg-panel);
+  border: 1px solid var(--ep-line-1);
+  border-radius: var(--ep-radius-block);
+}
+
+/* 排版结果：Typora 展开时把它藏起来、改用浮层预览。这里反过来显示
+   它，它和浮层内容实时同步（输入时 Typora 触发 inline-math-changed，
+   重新排版后写回容器）；选择器以 ID 与类名叠过骨架的隐藏规则。
+   点击卡片内的预览时，Typora 重新选中源码，编辑态保持 */
+/* 卡片内已有排版结果时，Typora 的预览浮层不再显示。公式刚输入、
+   排版结果尚未生成的一瞬间，浮层照常显示 */
+body:has(#write .md-inline-math.md-expand .md-inline-math-container mjx-container) #math-inline-preview {
+  display: none !important;
+}
+
+/* 独行公式刚输入、尚无排版结果的一瞬间：浮层水平居中于公式块，
+   菱形指针随浮层居中；点击不落到浮层上 */
 body:has(#write .md-inline-math.md-expand:only-child) #math-inline-preview.code-tooltip {
   pointer-events: none;
   left: 50% !important;
