@@ -266,6 +266,16 @@ body {
   --ep-hover-green-strong: rgb(167 192 128 / 14%);
   --ep-active-green: rgb(167 192 128 / 20%);
 
+  /* 查找类输入框三态（侧栏查找、正文查找替换、菜单页近期文件共用）：
+     常态 4% 白底加二档描边，悬停描边提到三档，聚焦描边转主题绿、
+     底色提一档并带 2px 淡绿光环 */
+  --ep-input-bg: rgb(255 255 255 / 4%);
+  --ep-input-bg-focus: rgb(255 255 255 / 6%);
+  --ep-input-border: var(--ep-line-2);
+  --ep-input-border-hover: var(--ep-line-3);
+  --ep-input-border-focus: rgb(167 192 128 / 55%);
+  --ep-input-ring: 0 0 0 2px rgb(167 192 128 / 12%);
+
   /* 圆角档位：嵌入面家族（代码 14、表格 12）略圆于着色层（10） */
   --ep-radius-card: 16px;
   --ep-radius-code: 14px;
@@ -399,6 +409,14 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened):no
 body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened) #plugin-window-tab {
   z-index: 901;
   -webkit-app-region: no-drag;
+  transition: opacity 150ms var(--ep-ease);
+}
+
+/* 通知期间页签栏淡出：提示卡停在页签栏这一条横带里，页签留在原处会
+   从提示卡两侧露出；标题栏不受影响，通知结束后页签栏淡回 */
+body.ty-show-notification:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened) #plugin-window-tab {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* 查找/替换面板对页签绿条无需任何规则：面板原生 .show() 即时显示，
@@ -3484,15 +3502,19 @@ input[type='radio']:checked::after {
 }
 
 /* --------------------------------------------------------------------------
-   目录卡与正文卡之间的拖拽分隔条：触发区挪进两卡的 8px 缝隙，
-   色条重绘为主题绿圆角竖条（原生触发区压在目录卡内，悬停为 #3071a9 蓝线）
+   目录卡与正文卡之间的拖拽分隔条：色条重绘为主题绿圆角竖条，
+   触发区收进色条自身（原生触发区压在目录卡内，悬停为 #3071a9 蓝线）
    -------------------------------------------------------------------------- */
 .pin-outline #typora-sidebar-resizer:not(.dragging) {
-  /* 缝隙左缘 = 窗口偏移 8px + 目录卡宽，右缘 = 正文卡左缘，触发区正好铺满缝隙；
-     限定非拖拽态，拖拽中的全屏捕获区交给原生 dragging 规则 */
+  /* 缝隙左缘 = 窗口偏移 8px + 目录卡宽，右缘 = 正文卡左缘。
+     本规则只在非拖拽态生效，拖拽中的全屏捕获区由原生 dragging 规则给出 */
   left: calc(var(--sidebar-width) + 8px) !important;
   width: 8px !important;
   margin-left: 0 !important;
+  /* 容器铺满缝隙但整列纵贯窗口，会盖住标题栏里的菜单按钮左侧，
+     也让两卡圆角旁的缝隙出现调整光标；非拖拽态容器不接收指针事件，
+     事件只由色条接收，按下与拖动仍冒泡到容器 */
+  pointer-events: none;
 }
 
 /* 菜单页与源代码模式下正文卡回原位，缝隙不存在，触发区一并隐藏 */
@@ -3517,6 +3539,20 @@ input[type='radio']:checked::after {
   transition: opacity var(--ep-speed) var(--ep-ease);
 }
 
+/* 触发区就是这条色条：色条接收指针事件，容器其余部分放行；
+   命中范围的余量由色条的 ::before 向左右各放宽 1px 给出（3px 色条、5px 热区），
+   上下不放宽，两卡圆角旁的缝隙与标题栏、页签栏一带不触发 */
+#typora-sidebar-resizer:not(.dragging) .typora-sidebar-resizer-bar {
+  pointer-events: auto;
+  cursor: col-resize;
+}
+
+#typora-sidebar-resizer:not(.dragging) .typora-sidebar-resizer-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 -1px;
+}
+
 /* 原生对色条本体悬停写死蓝色加宽，同级选择器在加载顺序上盖回 */
 /* 经典模式正文卡顶再下移 8px，色条顶端随正文卡顶 */
 body.native-window:not(:has(#plugin-window-tab:not(.plugin-common-hidden))) #typora-sidebar-resizer .typora-sidebar-resizer-bar {
@@ -3535,7 +3571,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   transition: opacity var(--ep-speed) var(--ep-ease);
 }
 
-/* 悬停缝隙内任意高度，色条整条亮起 */
+/* 悬停色条任意高度，色条整条亮起 */
 #typora-sidebar-resizer:not(.dragging):hover .typora-sidebar-resizer-bar {
   opacity: 1;
 }
@@ -3583,20 +3619,23 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   padding: 0 36px 0 12px;
   color: var(--ep-text);
   caret-color: var(--ep-green);
-  background: rgb(255 255 255 / 4%);
-  border: 1px solid var(--ep-line-2);
+  background: var(--ep-input-bg);
+  border: 1px solid var(--ep-input-border);
   border-radius: var(--ep-radius-chip);
   outline: none;
   transition: border-color var(--ep-speed) var(--ep-ease),
-    background-color var(--ep-speed) var(--ep-ease);
+    background-color var(--ep-speed) var(--ep-ease),
+    box-shadow var(--ep-speed) var(--ep-ease);
 }
 
-#file-library-search-input:hover {
-  border-color: var(--ep-line-3);
+#file-library-search-input:not(:focus):hover {
+  border-color: var(--ep-input-border-hover);
 }
 
 #file-library-search-input:focus {
-  border-color: rgb(167 192 128 / 55%);
+  background: var(--ep-input-bg-focus);
+  border-color: var(--ep-input-border-focus);
+  box-shadow: var(--ep-input-ring);
 }
 
 #file-library-search-input::placeholder {
@@ -3623,10 +3662,22 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 
 /* 过滤态原生 JS 会给输入框写入 width:calc(100% - 18px) 内联样式，
    输入框右缘因此左移 18px，锚定面板右缘的 × 会骑在边框上；
-   拉回 100% 并加大右侧内边距，让文字与 × 互不侵入 */
+   拉回 100% 并加大右侧内边距，让文字与 × 互不侵入。
+   大纲标签激活期间输入框恒为 100% 宽：退出过滤时原生只摘掉状态类，
+   内联宽度不会复位，面板收起的过渡里输入框会先缩回 18px */
+#typora-sidebar.active-tab-outline #file-library-search-input,
 .ty-show-outline-filter #file-library-search-input {
   width: 100% !important;
+}
+
+.ty-show-outline-filter #file-library-search-input {
   padding-right: 44px;
+}
+
+/* 非过滤态不显示 ×：原生退出过滤时不隐藏它，面板收起期间它会与
+   输入框的右边框重叠 */
+#typora-sidebar:not(.ty-show-outline-filter) #close-outline-filter-btn {
+  display: none !important;
 }
 
 /* 输入框右端的三个搜索选项按钮：三态与正文查找面板的同款按钮一致，
@@ -3755,7 +3806,36 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 
 /* 标题栏菜单按钮 ☰：主题绿，与文件树图标、标签关闭叉、加号同色；
    标题文字保持中性灰绿；悬停变亮绿并加宽
-   （原生悬停是黑色，暗色背景下看不见；选择器带 ID 是为了盖过官方配色） */
+   （原生悬停是黑色，暗色背景下看不见；选择器带 ID 是为了盖过官方配色）。
+   原生可点范围只有 16px 宽的图标盒，左缘距目录卡右缘仅 2px。
+   命中范围画在按钮的 ::before 上：向左扩 3px，向右扩 9px 到标题文字
+   左缘，上下撑满 24px 行高；目录卡右上角的缺角另由 ::after 补上。
+   两个伪元素的点击与悬停都归 #w-menu-btn，打开菜单页的行为不变 */
+#w-menu-btn {
+  position: relative;
+}
+
+#w-menu-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0 -9px 0 -3px;
+}
+
+/* 目录卡右上角的缺角：圆角让出的那一小块同样归菜单按钮，指针从目录卡
+   斜向移向按钮时不会在这一角落空。缺角是一块 16px 见方的区域挖去以
+   左下角为圆心的四分之一圆，用 clip-path 多边形贴着弧线裁出；它只在
+   目录栏固定时存在。层级高于目录卡，命中才不会被卡片内部接管 */
+.pin-outline #w-menu-btn::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: calc(-1 * (var(--ep-radius-card) + 2px));
+  width: var(--ep-radius-card);
+  height: var(--ep-radius-card);
+  z-index: 2;
+  clip-path: polygon(0% 0%, 25.9% 1.7%, 50% 6.7%, 70.7% 29.3%, 86.6% 50%, 96.6% 74.1%, 100% 100%, 100% 0%);
+}
+
 #w-menu-btn .ty-menu-btn-area {
   color: var(--ep-green);
   transition: color var(--ep-speed) var(--ep-ease);
@@ -3765,7 +3845,10 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   border-top-color: var(--ep-green);
 }
 
-#w-menu-btn .ty-menu-btn-area:hover > span {
+/* 悬停按整个命中范围判定：三条横线变亮绿并加宽到 14px（加宽原由原生
+   的图标盒悬停规则给出，命中范围比图标盒宽，这里一并接管） */
+#w-menu-btn:hover .ty-menu-btn-area > span {
+  width: 14px;
   background-color: var(--ep-green-bright);
   border-top-color: var(--ep-green-bright);
 }
@@ -4353,34 +4436,35 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
     opacity 0.18s var(--ep-ease);
 }
 
-/* 查找两态的滑行由 translate 与 width 承担，与主标签互切使用的
-   transform 分开，互切动画因此不受影响。常态下绿条宽 84px。
-   这里的基础过渡就是「回位」曲线：绿条保持 84px 长，整体滑回宿主
-   标签，取阻尼比 0.9、刚度 600 的空间弹簧，按弹簧方程采样为
-   linear() 折线，约 340ms，几乎没有回弹。不支持 linear() 的引擎
-   退回普通减速曲线 */
+/* 查找两态的滑行由 translate、scale 与 transform 三个属性承担，全部画在
+   同一个元素上：三者合成一个变换矩阵，任何一帧都在同一时刻取值，
+   绿条始终是一段连续的线。常态下绿条宽 84px，scale 为 1。
+   这里是基础过渡，查找态类摘掉后生效，给出「回程」：translate 从查找格
+   滑回宿主，取前端、尾端两条曲线的平均；scale 与 transform 相乘决定
+   绿条长度：transform 沿用主标签互切的 300ms 减速曲线，scale 的曲线由
+   前端、尾端两条曲线反推得出，前端因此先伸向宿主，尾端延迟约 60ms
+   后跟上，到齐后收回 84px。各曲线按弹簧方程采样成 linear() 折线，
+   translate 与 scale 整段 420ms。will-change 让绿条常驻合成层，过渡由
+   合成器推进，侧栏查找面板开合引起的重排不拖慢它。
+   不支持 linear() 的引擎退回带回冲的 cubic-bezier */
 .info-panel-tab .info-panel-tab-border {
+  position: relative;
   width: 84px;
   translate: 0 0;
+  scale: 1 1;
+  will-change: transform;
   transition: transform 300ms var(--ep-ease-out),
-    translate 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 420ms cubic-bezier(0.3, 1.12, 0.5, 1),
+    scale 420ms cubic-bezier(0.3, 1.12, 0.5, 1),
     opacity 0.18s var(--ep-ease);
 }
 
 @supports (transition-timing-function: linear(0, 1)) {
   .info-panel-tab .info-panel-tab-border {
     transition: transform 300ms var(--ep-ease-out),
-      translate 340ms linear(0.000 0.00%, 0.042 3.85%, 0.140 7.69%, 0.262 11.54%, 0.387 15.38%, 0.505 19.23%, 0.609 23.08%, 0.698 26.92%, 0.771 30.77%, 0.830 34.62%, 0.876 38.46%, 0.912 42.31%, 0.939 46.15%, 0.958 50.00%, 0.973 53.85%, 0.983 57.69%, 0.990 61.54%, 0.995 65.38%, 0.998 69.23%, 1.000 73.08%, 1.001 76.92%, 1.001 80.77%, 1.002 84.62%, 1.002 88.46%, 1.001 92.31%, 1.001 96.15%, 1.001),
+      translate 420ms linear(0.000 0.0000%, 0.032 3.5714%, 0.106 7.1429%, 0.194 10.7143%, 0.280 14.2857%, 0.386 17.8571%, 0.513 21.4286%, 0.636 25.0000%, 0.741 28.5714%, 0.824 32.1429%, 0.886 35.7143%, 0.930 39.2857%, 0.960 42.8571%, 0.979 46.4286%, 0.991 50.0000%, 0.997 53.5714%, 1.001 57.1429%, 1.002 60.7143%, 1.002 64.2857%, 1.002 67.8571%, 1.001 71.4286%, 1.001 75.0000%, 1.001 78.5714%, 1.000 82.1429%, 1.000 85.7143%, 1.000 89.2857%, 1.000 92.8571%, 1.000 96.4286%, 1.000 100.0000%),
+      scale 420ms linear(0.000 0.0000%, 0.102 1.7857%, 0.159 3.5714%, 0.112 5.3571%, 0.060 7.1429%, -0.024 8.9286%, -0.108 10.7143%, -0.188 12.5000%, -0.268 14.2857%, -0.280 16.0714%, -0.295 17.8571%, -0.231 19.6429%, -0.173 21.4286%, -0.082 23.2143%, 0.004 25.0000%, 0.101 26.7857%, 0.193 28.5714%, 0.282 30.3571%, 0.368 32.1429%, 0.445 33.9286%, 0.518 35.7143%, 0.583 37.5000%, 0.645 39.2857%, 0.696 41.0714%, 0.746 42.8571%, 0.785 44.6429%, 0.823 46.4286%, 0.854 48.2143%, 0.883 50.0000%, 0.905 51.7857%, 0.926 53.5714%, 0.942 55.3571%, 0.957 57.1429%, 0.968 58.9286%, 0.979 60.7143%, 0.986 62.5000%, 0.992 64.2857%, 0.996 66.0714%, 0.999 67.8571%, 1.002 69.6429%, 1.004 71.4286%, 1.004 73.2143%, 1.005 75.0000%, 1.005 76.7857%, 1.005 78.5714%, 1.004 80.3571%, 1.004 82.1429%, 1.004 83.9286%, 1.004 85.7143%, 1.003 87.5000%, 1.002 89.2857%, 1.002 91.0714%, 1.002 92.8571%, 1.002 94.6429%, 1.002 96.4286%, 1.001 98.2143%, 1.000 100.0000%),
       opacity 0.18s var(--ep-ease);
-  }
-}
-
-/* 系统开启「减弱动态效果」：滑行缩短为 120ms 的匀速过渡 */
-@media (prefers-reduced-motion: reduce) {
-  .info-panel-tab .info-panel-tab-border {
-    transition: transform 120ms linear,
-      translate 120ms linear,
-      opacity 0.1s linear;
   }
 }
 
@@ -4391,8 +4475,8 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 
 /* 活动标签绿条：主标签互切保持主题原有的居中缩放生长动画
    （旧条缩回、新条从中心展开，全部由基础 transform 过渡承担，
-   不加位移动画）；查找两态的滑出与滑回由下方状态规则的
-   专属曲线承担 */
+   不加位移动画）；查找两态的滑出由下方状态规则的专属曲线承担，
+   滑回由基础过渡承担 */
 .active-tab-files #info-panel-tab-file .info-panel-tab-border {
   opacity: 1;
   transform: translateX(0) scaleX(1);
@@ -4432,7 +4516,7 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   border-radius: 8px 8px 0 0;
   font-weight: normal;
   animation: none;
-  transition: opacity 240ms var(--ep-ease);
+  transition: opacity 200ms var(--ep-ease);
 }
 
 /* 查找的落位由 active-tab 类决定（该类贯穿两态并在退场后仍保留），
@@ -4457,9 +4541,12 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   color: var(--ep-text);
 }
 
-/* 绿条由宿主平移提供，查找自带的那条永久隐藏 */
+/* 绿条由宿主平移提供，查找自带的那条永久隐藏。原生在文件页查找时
+   给这条绿条挂 300ms 的滑入动画，动画期间会盖过这里的透明度，让它
+   从左侧 200px 处显现并滑入，成为第二条线；动画一并关掉 */
 #typora-sidebar #info-panel-tab-search .info-panel-tab-border {
   opacity: 0;
+  animation: none;
 }
 
 /* 两态出场：查找淡入浮现，可悬停 */
@@ -4500,175 +4587,76 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
    容器绑定；两 ID 特异性压过悬停缩放规则，查找在场期间悬停宿主
    不会把绿条拽回；原生绿条是流内 static，z-index 无效，先转
    relative 再提层，绿条盖在查找的底色之上。
-   静止时绿条就是一条 84px 长的普通绿条，位置与查找底色块完全重合。
+   静止时 scale 的 2 倍与 transform 的 0.5 倍相抵，绿条仍是 84px，
+   位置与查找底色块完全重合。
    滑出是 M3 Expressive 的拉伸动作：前端先伸向目标，尾端延迟约
-   80ms 后跟上，中途绿条被拉长，随后收回到 84px。前端取阻尼比
-   0.78、刚度 520 的空间弹簧，越过目标约 2% 后柔和回落；尾端
-   取阻尼比 0.85、刚度 330 的空间弹簧。两条曲线按弹簧方程采样成
-   关键帧，两端始终是绿条盒子的边缘。方向由三个变量给出：
-   --ep-tab-a 乘尾端进度，--ep-tab-b 乘前端进度，两者之和是滑出
-   距离；--ep-tab-w 是滑出距离的绝对值，决定拉长量 */
+   60ms 后跟上，中途绿条被拉长，到齐后收回 84px。translate 取前端、
+   尾端两条曲线的平均；transform 跟随尾端曲线收到一半，scale 先冲过
+   2 倍再回到 2 倍，两者相乘给出拉长量（标称滑出距离下最大约为滑出
+   距离的 67%）。前端取阻尼比 0.68、刚度 700 的空间弹簧，尾端取
+   阻尼比 0.85、刚度 700。各曲线按弹簧方程采样成 linear() 折线，整段
+   420ms。方向由 --ep-tab-s 给出，它是带符号的滑出距离 */
 #typora-sidebar.ty-show-search #info-panel-tab-file .info-panel-tab-border {
-  --ep-tab-a: calc((100cqw - 168px) / 3 + 84px);
-  --ep-tab-b: 0px;
-  --ep-tab-w: calc((100cqw - 168px) / 3 + 84px);
+  --ep-tab-s: calc((100cqw - 168px) / 3 + 84px);
   position: relative;
-  transform: scaleX(1);
+  transform: scaleX(0.5);
+  scale: 2 1;
   z-index: 1;
-  translate: calc(var(--ep-tab-a) + var(--ep-tab-b)) 0;
+  translate: var(--ep-tab-s);
   width: 84px;
-  animation: ep-tab-slide 520ms linear;
+  transition: transform 420ms cubic-bezier(0.3, 1.12, 0.5, 1),
+    translate 420ms cubic-bezier(0.3, 1.12, 0.5, 1),
+    scale 420ms cubic-bezier(0.3, 1.12, 0.5, 1),
+    opacity 0.18s var(--ep-ease);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  #typora-sidebar.ty-show-search #info-panel-tab-file .info-panel-tab-border {
+    transition: transform 420ms linear(0.000 0.0000%, 0.000 3.5714%, 0.000 7.1429%, 0.000 10.7143%, 0.000 14.2857%, 0.063 17.8571%, 0.201 21.4286%, 0.361 25.0000%, 0.515 28.5714%, 0.649 32.1429%, 0.756 35.7143%, 0.839 39.2857%, 0.899 42.8571%, 0.941 46.4286%, 0.969 50.0000%, 0.987 53.5714%, 0.997 57.1429%, 1.003 60.7143%, 1.006 64.2857%, 1.006 67.8571%, 1.006 71.4286%, 1.005 75.0000%, 1.004 78.5714%, 1.003 82.1429%, 1.002 85.7143%, 1.002 89.2857%, 1.001 92.8571%, 1.001 96.4286%, 1.000 100.0000%),
+      translate 420ms linear(0.000 0.0000%, 0.033 3.5714%, 0.108 7.1429%, 0.199 10.7143%, 0.288 14.2857%, 0.397 17.8571%, 0.527 21.4286%, 0.652 25.0000%, 0.758 28.5714%, 0.842 32.1429%, 0.904 35.7143%, 0.946 39.2857%, 0.974 42.8571%, 0.991 46.4286%, 1.000 50.0000%, 1.004 53.5714%, 1.005 57.1429%, 1.005 60.7143%, 1.004 64.2857%, 1.003 67.8571%, 1.002 71.4286%, 1.001 75.0000%, 1.001 78.5714%, 1.000 82.1429%, 1.000 85.7143%, 1.000 89.2857%, 1.000 92.8571%, 1.000 96.4286%, 1.000 100.0000%),
+      scale 420ms linear(0.000 0.0000%, 0.041 1.7857%, 0.081 3.5714%, 0.176 5.3571%, 0.270 7.1429%, 0.384 8.9286%, 0.498 10.7143%, 0.609 12.5000%, 0.720 14.2857%, 0.806 16.0714%, 0.895 17.8571%, 0.955 19.6429%, 1.019 21.4286%, 1.062 23.2143%, 1.108 25.0000%, 1.135 26.7857%, 1.165 28.5714%, 1.180 30.3571%, 1.197 32.1429%, 1.198 33.9286%, 1.201 35.7143%, 1.193 37.5000%, 1.186 39.2857%, 1.172 41.0714%, 1.157 42.8571%, 1.141 44.6429%, 1.125 46.4286%, 1.108 48.2143%, 1.090 50.0000%, 1.074 51.7857%, 1.058 53.5714%, 1.046 55.3571%, 1.034 57.1429%, 1.025 58.9286%, 1.016 60.7143%, 1.009 62.5000%, 1.002 64.2857%, 0.998 66.0714%, 0.994 67.8571%, 0.993 69.6429%, 0.992 71.4286%, 0.991 73.2143%, 0.990 75.0000%, 0.990 76.7857%, 0.990 78.5714%, 0.991 80.3571%, 0.991 82.1429%, 0.992 83.9286%, 0.994 85.7143%, 0.994 87.5000%, 0.994 89.2857%, 0.995 91.0714%, 0.997 92.8571%, 0.997 94.6429%, 0.997 96.4286%, 0.998 98.2143%, 1.000 100.0000%),
+      opacity 0.18s var(--ep-ease);
+  }
 }
 
 #typora-sidebar.ty-show-outline-filter #info-panel-tab-outline .info-panel-tab-border {
-  --ep-tab-a: 0px;
-  --ep-tab-b: calc((168px - 100cqw) / 3 - 84px);
-  --ep-tab-w: calc((100cqw - 168px) / 3 + 84px);
+  --ep-tab-s: calc((168px - 100cqw) / 3 - 84px);
   position: relative;
-  transform: scaleX(1);
+  transform: scaleX(0.5);
+  scale: 2 1;
   z-index: 1;
-  translate: calc(var(--ep-tab-a) + var(--ep-tab-b)) 0;
+  translate: var(--ep-tab-s);
   width: 84px;
-  animation: ep-tab-slide 520ms linear;
+  transition: transform 420ms cubic-bezier(0.3, 1.12, 0.5, 1),
+    translate 420ms cubic-bezier(0.3, 1.12, 0.5, 1),
+    scale 420ms cubic-bezier(0.3, 1.12, 0.5, 1),
+    opacity 0.18s var(--ep-ease);
 }
 
-@keyframes ep-tab-slide {
-  0% {
-    translate: 0 0;
-    width: 84px;
-  }
-
-  4.17% {
-    translate: calc(0 * var(--ep-tab-a) + 0.094 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.094 * var(--ep-tab-w)));
-  }
-
-  8.33% {
-    translate: calc(0 * var(--ep-tab-a) + 0.289 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.289 * var(--ep-tab-w)));
-  }
-
-  12.50% {
-    translate: calc(0 * var(--ep-tab-a) + 0.497 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.497 * var(--ep-tab-w)));
-  }
-
-  16.67% {
-    translate: calc(0.007 * var(--ep-tab-a) + 0.678 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.671 * var(--ep-tab-w)));
-  }
-
-  20.83% {
-    translate: calc(0.099 * var(--ep-tab-a) + 0.815 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.716 * var(--ep-tab-w)));
-  }
-
-  25.00% {
-    translate: calc(0.247 * var(--ep-tab-a) + 0.909 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.663 * var(--ep-tab-w)));
-  }
-
-  29.17% {
-    translate: calc(0.406 * var(--ep-tab-a) + 0.968 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.562 * var(--ep-tab-w)));
-  }
-
-  33.33% {
-    translate: calc(0.554 * var(--ep-tab-a) + 1.001 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.446 * var(--ep-tab-w)));
-  }
-
-  37.50% {
-    translate: calc(0.68 * var(--ep-tab-a) + 1.016 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.336 * var(--ep-tab-w)));
-  }
-
-  41.67% {
-    translate: calc(0.78 * var(--ep-tab-a) + 1.02 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.24 * var(--ep-tab-w)));
-  }
-
-  45.83% {
-    translate: calc(0.855 * var(--ep-tab-a) + 1.019 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.163 * var(--ep-tab-w)));
-  }
-
-  50.00% {
-    translate: calc(0.91 * var(--ep-tab-a) + 1.015 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.104 * var(--ep-tab-w)));
-  }
-
-  54.17% {
-    translate: calc(0.948 * var(--ep-tab-a) + 1.011 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.062 * var(--ep-tab-w)));
-  }
-
-  58.33% {
-    translate: calc(0.974 * var(--ep-tab-a) + 1.007 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.033 * var(--ep-tab-w)));
-  }
-
-  62.50% {
-    translate: calc(0.99 * var(--ep-tab-a) + 1.004 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.014 * var(--ep-tab-w)));
-  }
-
-  66.67% {
-    translate: calc(0.999 * var(--ep-tab-a) + 1.002 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0.003 * var(--ep-tab-w)));
-  }
-
-  70.83% {
-    translate: calc(1.004 * var(--ep-tab-a) + 1.001 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
-  }
-
-  75.00% {
-    translate: calc(1.006 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
-  }
-
-  79.17% {
-    translate: calc(1.006 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
-  }
-
-  83.33% {
-    translate: calc(1.006 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
-  }
-
-  87.50% {
-    translate: calc(1.005 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
-  }
-
-  91.67% {
-    translate: calc(1.004 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
-  }
-
-  95.83% {
-    translate: calc(1.003 * var(--ep-tab-a) + 1 * var(--ep-tab-b)) 0;
-    width: max(84px, calc(84px + 0 * var(--ep-tab-w)));
-  }
-
-  100% {
-    translate: calc(var(--ep-tab-a) + var(--ep-tab-b)) 0;
-    width: 84px;
+@supports (transition-timing-function: linear(0, 1)) {
+  #typora-sidebar.ty-show-outline-filter #info-panel-tab-outline .info-panel-tab-border {
+    transition: transform 420ms linear(0.000 0.0000%, 0.000 3.5714%, 0.000 7.1429%, 0.000 10.7143%, 0.000 14.2857%, 0.063 17.8571%, 0.201 21.4286%, 0.361 25.0000%, 0.515 28.5714%, 0.649 32.1429%, 0.756 35.7143%, 0.839 39.2857%, 0.899 42.8571%, 0.941 46.4286%, 0.969 50.0000%, 0.987 53.5714%, 0.997 57.1429%, 1.003 60.7143%, 1.006 64.2857%, 1.006 67.8571%, 1.006 71.4286%, 1.005 75.0000%, 1.004 78.5714%, 1.003 82.1429%, 1.002 85.7143%, 1.002 89.2857%, 1.001 92.8571%, 1.001 96.4286%, 1.000 100.0000%),
+      translate 420ms linear(0.000 0.0000%, 0.033 3.5714%, 0.108 7.1429%, 0.199 10.7143%, 0.288 14.2857%, 0.397 17.8571%, 0.527 21.4286%, 0.652 25.0000%, 0.758 28.5714%, 0.842 32.1429%, 0.904 35.7143%, 0.946 39.2857%, 0.974 42.8571%, 0.991 46.4286%, 1.000 50.0000%, 1.004 53.5714%, 1.005 57.1429%, 1.005 60.7143%, 1.004 64.2857%, 1.003 67.8571%, 1.002 71.4286%, 1.001 75.0000%, 1.001 78.5714%, 1.000 82.1429%, 1.000 85.7143%, 1.000 89.2857%, 1.000 92.8571%, 1.000 96.4286%, 1.000 100.0000%),
+      scale 420ms linear(0.000 0.0000%, 0.041 1.7857%, 0.081 3.5714%, 0.176 5.3571%, 0.270 7.1429%, 0.384 8.9286%, 0.498 10.7143%, 0.609 12.5000%, 0.720 14.2857%, 0.806 16.0714%, 0.895 17.8571%, 0.955 19.6429%, 1.019 21.4286%, 1.062 23.2143%, 1.108 25.0000%, 1.135 26.7857%, 1.165 28.5714%, 1.180 30.3571%, 1.197 32.1429%, 1.198 33.9286%, 1.201 35.7143%, 1.193 37.5000%, 1.186 39.2857%, 1.172 41.0714%, 1.157 42.8571%, 1.141 44.6429%, 1.125 46.4286%, 1.108 48.2143%, 1.090 50.0000%, 1.074 51.7857%, 1.058 53.5714%, 1.046 55.3571%, 1.034 57.1429%, 1.025 58.9286%, 1.016 60.7143%, 1.009 62.5000%, 1.002 64.2857%, 0.998 66.0714%, 0.994 67.8571%, 0.993 69.6429%, 0.992 71.4286%, 0.991 73.2143%, 0.990 75.0000%, 0.990 76.7857%, 0.990 78.5714%, 0.991 80.3571%, 0.991 82.1429%, 0.992 83.9286%, 0.994 85.7143%, 0.994 87.5000%, 0.994 89.2857%, 0.995 91.0714%, 0.997 92.8571%, 0.997 94.6429%, 0.997 96.4286%, 0.998 98.2143%, 1.000 100.0000%),
+      opacity 0.18s var(--ep-ease);
   }
 }
-/* 系统开启「减弱动态效果」：滑出直接到位 */
+
+/* 系统开启「减弱动态效果」：滑行缩短为 120ms 的匀速过渡 */
 @media (prefers-reduced-motion: reduce) {
+  .info-panel-tab .info-panel-tab-border,
   #typora-sidebar.ty-show-search #info-panel-tab-file .info-panel-tab-border,
   #typora-sidebar.ty-show-outline-filter #info-panel-tab-outline .info-panel-tab-border {
-    animation-duration: 1ms;
+    transition: transform 120ms linear,
+      translate 120ms linear,
+      scale 120ms linear,
+      opacity 0.1s linear;
   }
 }
 
 /* 退出文件页查找时，Typora 给宿主绿条挂原生 fadeInRightBig 动画
    （从右侧 200px 处淡入、默认缓动），观感近似匀速并盖掉基础过渡；
-   关掉后返回由基础过渡承担（300ms 减速） */
+   关掉后返回由基础过渡承担（单元素的回程曲线） */
 #typora-sidebar #info-panel-tab-file .info-panel-tab-border.ty-fadein-right {
   animation: none;
 }
@@ -6265,24 +6253,28 @@ footer.ty-footer .footer-item:active {
 }
 
 /* 最近文件查找框：含边框的 34px 盒模型，与「更多」
-   方钮同高，顶底两缘齐平；聚焦绿描边加淡光环 */
+   方钮同高，顶底两缘齐平；三态取查找类输入框的共用配方 */
 #recent-file-panel-search-input {
   box-sizing: border-box;
   height: 34px;
   padding: 0 12px;
-  border: 1px solid var(--ep-line-2);
+  border: 1px solid var(--ep-input-border);
   border-radius: var(--ep-radius-chip);
-  background: rgb(255 255 255 / 4%);
+  background: var(--ep-input-bg);
   outline: none;
   transition: border-color var(--ep-speed) var(--ep-ease),
     background-color var(--ep-speed) var(--ep-ease),
     box-shadow var(--ep-speed) var(--ep-ease);
 }
 
+#recent-file-panel-search-input:not(:focus):hover {
+  border-color: var(--ep-input-border-hover);
+}
+
 #recent-file-panel-search-input:focus {
-  border-color: rgb(167 192 128 / 55%);
-  background: rgb(255 255 255 / 6%);
-  box-shadow: 0 0 0 2px rgb(167 192 128 / 14%);
+  background: var(--ep-input-bg-focus);
+  border-color: var(--ep-input-border-focus);
+  box-shadow: var(--ep-input-ring);
 }
 
 /* 「更多」下拉：原生 margin-top 为负，菜单压住查找框；
@@ -6435,17 +6427,28 @@ footer.ty-footer .footer-item:active {
   font-size: 12px;
 }
 
+/* 菜单页内的输入框：底色、描边与聚焦态同查找类输入框的共用配方，
+   聚焦多一圈淡绿光环；圆角沿用面板内控件的四像素档 */
 .megamenu-content input,
 .megamenu-content .form-control {
-  background: rgb(255 255 255 / 4%);
+  background: var(--ep-input-bg);
   color: var(--ep-text);
-  border: 1px solid var(--ep-line-2);
+  border: 1px solid var(--ep-input-border);
   border-radius: var(--ep-radius-tip);
+  outline: none;
+  transition: border-color var(--ep-speed) var(--ep-ease),
+    box-shadow var(--ep-speed) var(--ep-ease);
+}
+
+.megamenu-content input:not(:focus):hover,
+.megamenu-content .form-control:not(:focus):hover {
+  border-color: var(--ep-input-border-hover);
 }
 
 .megamenu-content input:focus,
 .megamenu-content .form-control:focus {
-  border-color: rgb(167 192 128 / 55%);
+  border-color: var(--ep-input-border-focus);
+  box-shadow: var(--ep-input-ring);
   outline: none;
 }
 
@@ -6989,14 +6992,46 @@ body #spell-check-panel {
 }
 
 /* 导出提示：顶部居中的悬浮卡片。
-   原生只铺一条背景，这里改成完整卡片并加入降入动画 */
+   原生只铺一条背景，这里改成完整卡片并加入降入动画。
+   容器贴着窗口顶，最小高度取通知期间正文卡顶的位置；提示卡在容器内
+   竖向居中，到窗口顶与到正文卡顶的间距相等。容器只负责定位，
+   原生的 1px 外环与 24px 投影一并去掉 */
 .md-notification-container {
-  padding: 12px 16px 0;
+  min-height: 84px;
+  padding: 0 16px;
+  justify-content: center;
+  box-shadow: none;
   transition: opacity 220ms var(--ep-ease);
 }
 
+/* 容器不铺底色：typora_plugin 给通知容器铺的窗口底色是一条不透明
+   横带，左缘在目录卡宽处，会盖住目录卡的右上角 */
+body .md-notification-container {
+  background: transparent;
+}
+
+/* 目录栏固定时容器与正文卡同宽，提示卡的中线对齐正文卡的中线；
+   生效条件与正文卡左缘的规则相同，菜单页与源代码模式下不生效 */
+.typora-node.pin-outline:not(.megamenu-opened):not(.typora-sourceview-on) .md-notification-container {
+  left: calc(var(--sidebar-width) + 16px) !important;
+  right: 8px !important;
+}
+
+/* 一体化窗口：标题栏占去顶部 28px，容器加高同一档 */
 .unibody-window .md-notification-container {
-  padding-top: 22px;
+  min-height: 104px;
+  padding-top: 0;
+}
+
+/* 页签栏可见：容器高度等于正文卡顶（基线 + 页签栏 40 + 网格缝 8），
+   正文卡不位移；经典模式的标题栏不在页内，容器取同一高度，通知期间
+   正文卡下移到容器下缘 */
+body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened) .md-notification-container {
+  min-height: calc(var(--ep-top-baseline) + 40px + 8px);
+}
+
+body.native-window:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened) .md-notification-container {
+  min-height: 76px;
 }
 
 /* 通知出现期间把容器抬到顶栏（z 900）与页签栏（z 901）之上：
@@ -7015,13 +7050,18 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
   -webkit-app-region: no-drag;
 }
 
+/* 提示卡的位置只由容器给出：原生 window.css 给通知条的 top: 16px 与
+   left: 32px 随这里的相对定位一同生效，会让卡片在容器内下坠 16px、
+   右移 32px，两处归零 */
 #md-notification {
   position: relative;
+  top: 0;
+  left: 0;
   display: block !important;
   width: calc(100% - 32px);
   max-width: 820px;
   margin: 0 auto;
-  padding: 14px 16px 14px 62px;
+  padding: 9px 16px 9px 62px;
   color: var(--ep-text);
   text-align: left;
   background: var(--ep-bg-popover);
@@ -7111,6 +7151,17 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
   font-weight: 600;
 }
 
+/* 导出进行中的提示只有一行文字：段落取 30px 最小高度并让文字竖向
+   居中，与带按钮的提示同高。卡片内边距上下各 9px，两种提示的高度
+   都是 50px，「正在导出」换成「导出成功」时卡片轮廓不变。
+   这条提示的 HTML 在段落里嵌了一个块级元素，解析后卡片下有文字段落、
+   加载指示与一个空段落三个子元素，空段落不设最小高度，高度为 0 */
+#md-notification > p:not(:empty) {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+}
+
 .md-notification-detail {
   display: block;
   margin-top: 3px;
@@ -7120,7 +7171,11 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
   line-height: 1.5;
 }
 
-/* 资源管理器按钮：绿色主按钮；关闭：低调幽灵按钮。
+/* 资源管理器按钮：绿色主按钮；关闭：红字文字按钮。
+   关闭的三态与主题里删除类操作（目录删除、表格删除、右键菜单「删除」）
+   同一套：常态主题红字，配一枚中性淡染底块（与全部替换提示行的小钮
+   同款，不染红），无边框，在实心主按钮旁最轻；
+   悬停字色提亮一档并浮出哑光玫瑰面与一圈玫瑰描边；按下再提一档。
    悬停与按下不位移不缩放：transform 会同步改变命中几何，
    悬停上浮在按钮底缘留下约 1px 的悬停抖动带，按下缩小让
    边缘按下落空；反馈全部交给变色与投影，热区恒等于视觉框 */
@@ -7163,20 +7218,28 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
 
 #md-notification .md-notification-content .ok-btn {
   min-width: 64px;
-  color: var(--ep-text-secondary) !important;
-  background: transparent !important;
-  border: 1px solid var(--ep-line-2) !important;
+  color: var(--ep-red) !important;
+  background: rgb(255 255 255 / 4%) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
 }
 
 #md-notification .md-notification-content .ok-btn:hover {
-  color: var(--ep-text) !important;
-  background: rgb(255 255 255 / 6%) !important;
-  border-color: rgb(255 255 255 / 18%) !important;
+  color: var(--ep-red-hover) !important;
+  background: rgb(202 122 122 / 16%) !important;
+  border-color: rgb(202 122 122 / 26%) !important;
 }
 
 #md-notification .md-notification-content .btn:active {
   filter: brightness(.95);
   transition-duration: 80ms;
+}
+
+#md-notification .md-notification-content .ok-btn:active {
+  color: var(--ep-red-active) !important;
+  background: rgb(202 122 122 / 22%) !important;
+  border-color: rgb(202 122 122 / 32%) !important;
+  filter: none;
 }
 
 #md-notification .md-notification-content .btn:focus-visible {
@@ -7197,7 +7260,7 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
   text-decoration: none;
 }
 
-/* 通知出现时给正文留出完整卡片高度 */
+/* 通知出现时正文卡顶下移到容器下缘，数值与容器的最小高度相同 */
 .ty-show-notification content,
 .ty-show-notification content #typora-source {
   top: 84px !important;
@@ -7206,6 +7269,19 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
 .ty-show-notification.unibody-window content,
 .ty-show-notification.unibody-window content #typora-source {
   top: 104px !important;
+}
+
+/* 经典模式带页签栏：正文卡顶平时在基线 + 48px，通知期间下移到 76px 容器下缘 */
+body.native-window:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).ty-show-notification:not(.on-search-panel-open) content,
+body.native-window:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).ty-show-notification:not(.on-search-panel-open) content #typora-source {
+  top: 76px !important;
+}
+
+/* 经典模式无页签：正文卡顶另有一条对齐规则，通知期间由生效条件相同的
+   规则改为下移到 84px 容器下缘 */
+body.native-window:not(:has(#plugin-window-tab:not(.plugin-common-hidden))):not(.megamenu-opened).ty-show-notification content,
+body.native-window:not(:has(#plugin-window-tab:not(.plugin-common-hidden))):not(.megamenu-opened).ty-show-notification content #typora-source {
+  top: 84px !important;
 }
 
 #write .popover {
@@ -7225,6 +7301,14 @@ body.ty-show-notification:not(.on-search-panel-open):not(.show-preference-panel)
 
 .typora-search-spinner > div {
   background-color: var(--ep-green);
+}
+
+/* 导出进行中的加载指示：原生用内联样式把它固定在卡片内缘下方 8px 处，
+   在 50px 高的卡片里比中线高出 6px；改为相对卡片竖向居中，
+   右缘仍与带按钮提示的按钮右缘对齐 */
+#md-notification .typora-export-spinner {
+  top: 50% !important;
+  transform: translateY(-50%);
 }
 
 /* 查找替换面板：内容自适应的整块悬浮卡片。
@@ -7281,6 +7365,18 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   top: calc(var(--ep-top-baseline) + 40px + 8px + 56px + 8px + 44px) !important;
 }
 
+/* 提示行出现时（全部替换后的反馈）面板再多出一行，行高 40 加行距 8，
+   正文卡跟着再下移 48px，不被面板覆盖 */
+body.on-search-panel-open.on-replace-panel-open:has(#md-searchpanel.searchpanel-msg-mode) content,
+body.on-search-panel-open.on-replace-panel-open:has(#md-searchpanel.searchpanel-msg-mode) content #typora-source {
+  top: 192px !important;
+}
+
+body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on-search-panel-open.on-replace-panel-open:has(#md-searchpanel.searchpanel-msg-mode) content,
+body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on-search-panel-open.on-replace-panel-open:has(#md-searchpanel.searchpanel-msg-mode) content #typora-source {
+  top: calc(var(--ep-top-baseline) + 40px + 8px + 56px + 8px + 44px + 48px) !important;
+}
+
 /* 三列两行网格：标签、输入框、右侧控制各占一列。
    display:contents 拆掉原生三列包裹层，同一行内的输入框与按钮共用 34px 行高 */
 #searchpanel-search-group {
@@ -7332,20 +7428,21 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 }
 
 /* 全部替换等操作反馈条：原生把外层行整体涂成米黄警示（#eee 底、
-   #8a6d3b 字、13px 小字、4px 圆角、限高 28px），这里整行收编为卡
-   片内的安静状态行：10% 主题绿底、8px 圆角、正文字号行高；内层
-   警示壳转 contents 透传，勾标亮绿，关闭与撤销收成行尾小字钮 */
+   #8a6d3b 字、13px 小字、4px 圆角、限高 28px），这里收编为卡片内的
+   成功状态行：14% 主题绿淡染底加一圈 24% 绿描边，8px 圆角、正文字号
+   行高；内层警示壳转 contents 透传，勾标亮绿，关闭与撤销收成行尾
+   两枚 26px 小钮，字体、字号、行高与圆角同「全部」「替换」两键 */
 #md-searchpanel #searchpanel-msg {
   display: flex !important;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   margin: 8px 0 0;
-  padding: 6px 10px;
+  padding: 6px 6px 6px 10px;
   color: var(--ep-text);
   font-size: 14px;
   line-height: 20px;
-  background: var(--ep-hover-green);
-  border: 0;
+  background: rgb(167 192 128 / 14%);
+  border: 1px solid rgb(167 192 128 / 24%);
   border-radius: 8px;
   max-height: none;
 }
@@ -7359,23 +7456,74 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   font-size: 13px;
 }
 
+#md-searchpanel #searchpanel-msg-content {
+  margin-left: 4px;
+}
+
+/* 关闭与撤销：常态是中性淡染小钮（底色与「全部」同款），字色按语意分色，
+   见下方两条规定，不带下划线。
+   内边距带 !important：「关闭」在原生 HTML 里带一条内联的
+   padding-right: 4px，压不掉它，文字就在块里偏向一侧。下内边距 1px
+   与「全部」「替换」同一处理，文字在 26px 的块里视觉居中 */
 #md-searchpanel #searchpanel-msg .searchpanel-msg-btn {
-  margin-left: 0;
-  padding: 2px 8px;
-  border-radius: var(--ep-radius-chip);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  margin: 0;
+  padding: 0 10px 1px !important;
   color: var(--ep-text-secondary);
+  font-family: var(--ep-font-body);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  background: rgb(255 255 255 / 4%);
+  border-radius: var(--ep-radius-chip);
   cursor: pointer;
   transition: background-color var(--ep-speed) var(--ep-ease),
-    color var(--ep-speed) var(--ep-ease);
+    color var(--ep-speed) var(--ep-ease),
+    transform 120ms var(--ep-ease);
 }
 
+/* 常态字色按语意分，与悬停同一套颜色：关闭取主题红，与目录删除、表格
+   删除等删除类操作的常态同色；撤销取亮绿，与行首的勾标同色。
+   一红一绿成对，关闭不会成为这条行里唯一带颜色的按钮；底色仍是中性
+   淡染，玫瑰色淡染叠在这条绿色淡染行上会发灰 */
 #md-searchpanel #searchpanel-msg #searchpanel-msg-close-btn {
   margin-left: auto;
+  color: var(--ep-red);
 }
 
-#md-searchpanel #searchpanel-msg .searchpanel-msg-btn:hover {
-  color: var(--ep-text);
-  background: rgb(255 255 255 / 7%);
+#md-searchpanel #searchpanel-msg #searchpanel-msg-undo-btn {
+  color: var(--ep-green-bright);
+}
+
+/* 悬停在常态字色的基础上提一档：关闭字色提亮并浮出哑光玫瑰面（与面板
+   的 × 同色），撤销字色不变、浮出绿色淡染面 */
+#md-searchpanel #searchpanel-msg #searchpanel-msg-close-btn:hover {
+  color: var(--ep-red-hover);
+  background: rgb(202 122 122 / 16%);
+}
+
+#md-searchpanel #searchpanel-msg #searchpanel-msg-undo-btn:hover {
+  color: var(--ep-green-bright);
+  background: rgb(167 192 128 / 18%);
+}
+
+/* 按下：缩到 0.96、底色各自再深一档，与「全部」「替换」的按压同款 */
+#md-searchpanel #searchpanel-msg .searchpanel-msg-btn:active {
+  transform: scale(0.96);
+}
+
+#md-searchpanel #searchpanel-msg #searchpanel-msg-close-btn:active {
+  color: var(--ep-red-active);
+  background: rgb(202 122 122 / 22%);
+}
+
+#md-searchpanel #searchpanel-msg #searchpanel-msg-undo-btn:active {
+  background: rgb(167 192 128 / 24%);
 }
 
 /* 左列「查找 / 替换」标签：容器只做命中区，视觉全部画在 ::before 面片上。
@@ -7508,8 +7656,8 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   color: var(--ep-text);
   font-family: var(--ep-font-body);
   font-size: 13px;
-  background: rgb(255 255 255 / 4%);
-  border: 1px solid var(--ep-line-2);
+  background: var(--ep-input-bg);
+  border: 1px solid var(--ep-input-border);
   border-radius: 7px;
   box-shadow: none;
   transition: background-color var(--ep-speed) var(--ep-ease),
@@ -7525,11 +7673,17 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   color: var(--ep-text-secondary);
 }
 
+/* 查找与替换两个输入框：三态取查找类输入框的共用配方 */
+#md-searchpanel input:not(:focus):hover,
+#md-searchpanel .form-control:not(:focus):hover {
+  border-color: var(--ep-input-border-hover);
+}
+
 #md-searchpanel input:focus,
 #md-searchpanel .form-control:focus {
-  background: rgb(255 255 255 / 6%);
-  border-color: rgb(167 192 128 / 55%);
-  box-shadow: 0 0 0 2px rgb(167 192 128 / 12%);
+  background: var(--ep-input-bg-focus);
+  border-color: var(--ep-input-border-focus);
+  box-shadow: var(--ep-input-ring);
   outline: none;
 }
 
@@ -7611,7 +7765,8 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   min-width: 52px;
   height: 26px;
   margin: 0;
-  padding: 0 10px !important;
+  /* 下内边距 1px：12px 字号下文字墨迹比行盒中心低约 1px，内容盒上提半像素 */
+  padding: 0 10px 1px !important;
   font-size: 12px;
   line-height: 1 !important;
   text-align: center !important;
@@ -7628,6 +7783,9 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   display: none !important;
 }
 
+/* 两枚替换键的常态按语意分主次：「替换」只改当前这一处命中，是替换行的
+   主操作，取绿色淡染片配亮绿字；「全部」一次改完所有命中，改动范围大、
+   用得少，取中性淡染片配次级字，比「替换」轻一档 */
 #md-searchpanel #search-panel-replaceall-btn {
   color: var(--ep-text-secondary);
   background: rgb(255 255 255 / 4%);
@@ -7638,21 +7796,40 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   background: rgb(167 192 128 / 12%);
 }
 
+/* 面板按钮悬停不带内阴影：原生给全部按钮的悬停叠了一层黑色内阴影，
+   这里清除，悬停底色由下方各键的主题声明给出；close-btn 原生即排除 */
+#md-searchpanel .btn:not(.close-btn):hover {
+  -webkit-box-shadow: none !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+
+/* 悬停后两键各提一档：「全部」的字色由次级提到亮绿，底色染上绿味；
+   「替换」的字色由亮绿提到柔白（比正文亮一档，不到纯白），底色加深
+   一档。不加环、不加投影 */
 #md-searchpanel #search-panel-replaceall-btn:hover {
   color: var(--ep-green-bright) !important;
   background-color: #2d3b26 !important;
-  box-shadow: 0 0 0 1px rgb(167 192 128 / 40%);
 }
 
 #md-searchpanel #search-panel-replace-btn:hover {
-  color: #ffffff !important;
-  background-color: #3c4f31 !important;
-  box-shadow: 0 0 0 1px rgb(167 192 128 / 60%), 0 2px 8px rgb(0 0 0 / 28%);
+  color: #e2ece5 !important;
+  background-color: #37482e !important;
 }
 
+/* 按下：缩到 0.96，底色再深一档，字色停在悬停档；写在悬停规则之后，
+   按下时才能盖过悬停态 */
 #md-searchpanel #search-panel-replaceall-btn:active,
 #md-searchpanel #search-panel-replace-btn:active {
   transform: scale(0.96) !important;
+}
+
+#md-searchpanel #search-panel-replaceall-btn:active {
+  background-color: #36462b !important;
+}
+
+#md-searchpanel #search-panel-replace-btn:active {
+  background-color: #405433 !important;
 }
 
 /* 图标统一为关闭 ×：此键的功能是 closePanel 让整卡消失，
