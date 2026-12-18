@@ -153,6 +153,10 @@ body {
   /* 窗口边框 */
   --window-border: 1px solid rgb(0 0 0 / 12%);
 
+  /* 焦点环与拖放指示色：原生默认蓝 #6eace2。侧栏拖入文件时的 2px
+     线框与分隔线的聚焦环都取这个变量，改走主题绿 */
+  --focus-ring-color: var(--ep-green);
+
   /* focus mode 淡出文字 */
   --blur-text-color: rgb(47 57 51 / 28%);
 
@@ -188,6 +192,11 @@ body {
   --ep-text: #2f3933;
   --ep-text-secondary: #4d5c53;
   --ep-text-faint: #5c6862;
+  /* 界面镶边的常驻档（目录工具行的图标与文件夹名、正文页脚的按钮）：
+     对侧栏底 4.64:1，高于 4.5:1 达标线；APCA 对侧栏底 Lc 69，文件树
+     的文件名在 secondary 档（Lc 78），镶边比内容再低 9，常驻控件退到
+     内容之后；悬停时转主题绿提亮 */
+  --ep-text-chrome: #64716a;
   /* 完成态文字与勾选框的灰：对正文卡底 #f8faf5 分别取 3.87:1 与
      3.24:1，文字深一档保可读，勾选框浅一档读作完成 */
   --ep-task-done-text: #7b7f7c;
@@ -253,6 +262,13 @@ body {
   --ep-input-border-hover: var(--ep-line-3);
   --ep-input-border-focus: rgb(119 145 79 / 40%);
   --ep-input-ring: 0 0 0 2px rgb(119 145 79 / 10%);
+
+  /* 行内重命名细线：文件树与文件列表重命名输入框贴盒缘内侧的 1px
+     描边。输入框透明底，直接落在 20% 主题绿的当前行底色上，细线是
+     编辑范围唯一的边界，按对行底色 3.2:1 定档
+     （WCAG 1.4.11 非文字对比的下限是 3:1）；浅色行底更亮，
+     取主色在 80% 透明度才够档 */
+  --ep-field-line: rgb(84 102 56 / 80%);
 
   /* 圆角档位：嵌入面家族（代码 14、表格 12）略圆于着色层（10） */
   --ep-radius-card: 16px;
@@ -484,8 +500,9 @@ content::-webkit-scrollbar-track {
    淡色扩展名、行尾计数胶囊），其下缩进排该文件的命中行；
    组间用发丝线分隔，组内行距由外边距承担，不画通栏底线。
    行的底色梯子与文件列表同档：悬停 10%、键盘选中 14%、
-   当前行 20% 加左侧 3px 绿条；当前打开的文件在组头左缘挂同款
-   绿条，不整组铺底。命中词用暖金薄雾加一条金色内嵌底线，
+   当前行 20% 加左侧 3px 绿条；当前打开的文件整组（组头连同命中行）
+   取当前行底色，不加绿条，组内命中行的悬停、键盘选中与当前行提到 21%。
+   命中词用暖金薄雾加一条金色内嵌底线，
    当前行上的命中词换成实底金加深墨字。行文字单行截断 */
 #typora-sidebar .ty-search-item {
   margin: 0 4px;
@@ -499,33 +516,43 @@ content::-webkit-scrollbar-track {
   border-top: 1px solid var(--ep-line-1);
 }
 
-/* 原生给当前文件的整组铺底色，这里撤掉，改用组头的绿条标记 */
+/* 当前文件的整组：Typora 原生给整组铺当前文件底色，这里沿用它的范围
+   （组头连同该文件的命中行），收成圆角胶囊，不加绿条；
+   非首组自带的顶部分隔线在着色组上隐去 */
 #typora-sidebar .ty-search-item.active {
-  background: transparent;
+  background-color: var(--ep-active-green);
+  border-radius: var(--ep-radius-chip);
+  border-top-color: transparent;
   color: inherit;
 }
 
-/* 键盘选中整组时只给组头加底色 */
-#typora-sidebar .ty-search-item.select > .ty-search-item-summary {
-  background-color: var(--ep-hover-green-strong);
-  border-radius: 6px;
-}
-
+/* 组头：圆角胶囊行，底色梯子与文件列表同档
+   （悬停 10%、键盘选中 14%）；当前文件组的组头自身不另铺底色，
+   悬停提到 21%；按下以左缘为轴缩到 99% */
 #typora-sidebar .ty-search-item-summary {
   position: relative;
   padding: 7px 12px 3px 32px;
   line-height: 1.35;
+  border-radius: var(--ep-radius-chip);
+  transform-origin: 0 50%;
+  transition: background-color var(--ep-speed) var(--ep-ease),
+    transform var(--ep-speed) var(--ep-ease-out);
 }
 
-#typora-sidebar .ty-search-item.active > .ty-search-item-summary::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 9px;
-  bottom: 5px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--ep-green);
+#typora-sidebar .ty-search-item-summary:hover {
+  background-color: var(--ep-hover-green);
+}
+
+#typora-sidebar .ty-search-item.select > .ty-search-item-summary {
+  background-color: var(--ep-hover-green-strong);
+}
+
+#typora-sidebar .ty-search-item.active > .ty-search-item-summary:hover {
+  background-color: rgb(119 145 79 / 21%);
+}
+
+#typora-sidebar .ty-search-item-summary:active {
+  transform: scale(0.99);
 }
 
 #typora-sidebar .ty-search-item-collapse-icon {
@@ -603,14 +630,16 @@ content::-webkit-scrollbar-track {
   padding: 4px 10px 4px 32px;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-radius: 6px;
+  border-radius: var(--ep-radius-chip);
   font-family: var(--ep-font-ui);
   font-size: 14px;
   line-height: 1.55;
   color: var(--ep-text-secondary);
   outline-color: var(--ep-green);
+  transform-origin: 0 50%;
   transition: background-color var(--ep-speed) var(--ep-ease),
-    color var(--ep-speed) var(--ep-ease);
+    color var(--ep-speed) var(--ep-ease),
+    transform var(--ep-speed) var(--ep-ease-out);
 }
 
 /* 原生给行内文字片段 0.8 透明度，这里还原为 1，层级交给字色 */
@@ -652,6 +681,20 @@ content::-webkit-scrollbar-track {
 
 #typora-sidebar .ty-search-item-line.active::before {
   opacity: 1;
+}
+
+/* 当前文件组内的命中行：组的底色已是 20%，行的悬停、键盘选中与
+   当前行一律提到 21%，当前行仍带左侧绿条 */
+#typora-sidebar .ty-search-item.active .ty-search-item-line:hover,
+#typora-sidebar .ty-search-item.active .ty-search-item-line.select,
+#typora-sidebar .ty-search-item.active .ty-search-item-line.active {
+  background-color: rgb(119 145 79 / 21%);
+}
+
+/* 按压：底色提到键盘选中档，以左缘为轴缩到 98.5% */
+#typora-sidebar .ty-search-item-line:active {
+  background-color: var(--ep-hover-green-strong);
+  transform: scale(0.985);
 }
 
 #typora-sidebar .ty-file-search-match-text {
@@ -3574,6 +3617,13 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   background: transparent;
 }
 
+/* 拖文件进侧栏：原生在内容区画一圈 2px 实线框，颜色取
+   --focus-ring-color（变量区已改走主题绿）；圆角跟随目录卡内缩，
+   线框四角贴着卡片弧线 */
+.sidebar-content.on-drop::after {
+  border-radius: calc(var(--ep-radius-card) - 2px);
+}
+
 #switch-file-list-btn {
   background: transparent;
 }
@@ -3810,7 +3860,13 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 
 #w-menu-btn .ty-menu-btn-area {
   color: var(--ep-green);
-  transition: color var(--ep-speed) var(--ep-ease);
+  transition: color var(--ep-speed) var(--ep-ease),
+    transform 120ms var(--ep-ease);
+}
+
+/* 按压：三条横线整体缩到 85% */
+#w-menu-btn:active .ty-menu-btn-area {
+  transform: scale(0.85);
 }
 
 #w-menu-btn .ty-menu-btn-area > span {
@@ -3844,43 +3900,62 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   color: var(--ep-green) !important;
 }
 
-/* 文件树重命名输入框：编辑态整行 flex 垂直居中，进入重命名时
-   所在行高度不变；输入框铺满行内剩余宽度，抬升面板底、一线描边、
-   圆角与主题绿焦点环，与侧栏其余控件同一套语言 */
-#file-library-tree .file-node-on-edit > .file-node-content {
-  display: flex;
-  align-items: center;
-  padding: 0 12px 0 0;
-}
-
+/* 文件树重命名：输入框原地替换标题文字。行内容保持原生块级排版，
+   图标仍是浮动项；输入框容器排成独立块级格式化上下文，紧随图标之后
+   与标题同一条左边线，盒高即 20px 行高。进入重命名时行高、图标、
+   文字的位置与字号一律不变，下方行不位移。
+   容器用 display:flow-root 建立上下文而不用 overflow:hidden：输入框
+   左侧要外扩 2px，overflow 会把外扩部分连同细线一起裁掉 */
 #file-library-tree .file-node-on-edit > .file-node-content > .file-tree-rename-div {
-  flex: 1 1 auto;
-  min-width: 0;
+  display: flow-root;
 }
 
+/* 输入框 = 标题行盒：透明底、无边框、4px 圆角，聚焦细线画成贴盒缘
+   内侧的 1px 主题绿（--ep-field-line，对无底的行 3.7:1、对当前行的
+   20% 绿底 3.2:1，都在 WCAG 1.4.11 的 3:1 之上）。细线取
+   outline 而非 box-shadow：进入重命名时文件名段整段选中，选区色块
+   铺满内容盒，只有 outline 画在选区之上不被盖住。
+   左侧外扩 2px，选区与细线之间留出间隙，文字起点不动；
+   右侧 6px 内边距给长文件名收尾留白。
+   重命名期间行本身不铺底色：非当前行只有这一圈细线，相邻的当前行
+   绿底不会与它连成一块；当前文件行的绿底照常保留。
+   Typora 脚本给输入框写入 140～200px 的内联宽度，input 属可替换
+   元素、width:auto 取固有宽度，两者都不跟随标题，这里强制为
+   标题宽度加左侧外扩量 */
 #file-library-tree .file-tree-rename-input {
-  box-sizing: border-box;
-  width: 100% !important;
-  height: 22px;
-  padding: 0 7px;
+  display: block;
+  width: calc(100% + 2px) !important;
+  height: auto;
+  margin: 0 0 0 -2px;
+  padding: 0 6px 0 2px;
   color: var(--ep-text);
-  font-family: var(--ep-font-ui);
-  font-size: 14px;
-  background: var(--ep-bg-raised);
-  border: 1px solid var(--ep-line-3);
-  border-radius: var(--ep-radius-chip);
+  font: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--ep-radius-tip);
   caret-color: var(--ep-green);
-  outline: none;
-  box-shadow: none;
-  transition: border-color var(--ep-speed) var(--ep-ease),
-    box-shadow var(--ep-speed) var(--ep-ease);
+  outline: 1px solid var(--ep-field-line);
+  outline-offset: -1px;
 }
 
-#file-library-tree .file-tree-rename-input:focus,
-#file-library-tree .file-tree-rename-input:focus-visible {
-  border-color: rgb(84 102 56 / 60%);
-  box-shadow: 0 0 0 2px rgb(84 102 56 / 12%);
-  outline: none;
+/* 编辑中的行不做任何行级动效：悬停不上浮、不出光晕，按压不缩放；
+   指针进出与点选文字期间输入框纹丝不动 */
+#file-library-tree .file-node-on-edit > .file-node-content,
+#file-library-tree .file-node-on-edit:hover > .file-node-content,
+#file-library-tree .file-node-on-edit:active > .file-node-content {
+  transform: none;
+  text-shadow: none;
+}
+
+/* 重命名行的两段入场动画起点取终点值：当前文件行新建后立即进入
+   重命名时不播入场脉冲；重命名结束摘类时动画属性不变，也不补播。
+   不用 animation:none 关掉：摘类那一刻动画名从 none 变回来，会整段
+   重播 */
+#file-library-tree .file-node-on-edit {
+  --ep-row-in: var(--ep-active-green);
+  --ep-bar-in: 4px;
+  --ep-glow-in: none;
+  --ep-scale-in: none;
 }
 
 /* 工具行文件夹名：走界面字体（LXGWWenKai），在整条工具行内水平垂直居中；
@@ -3974,14 +4049,14 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
 }
 
 /* 头部关闭键：圈叉是关闭语义，配红色悬停语言（与插件标签
-   关闭键同一套颜色）。22px 方形热区，负顶距把热区中心对到
-   行内文字中心：原生 4px 顶距在块级化后真实生效，会把方块
-   压到文字下方 6.6px 并撑高整行 */
+   关闭键同一套颜色）。22px 方形热区落在 24px 的标题行内垂直居中，
+   热区中心与「操作」文字中心同高；原生 4px 顶距在块级化后真实生效，
+   会把方块压到文字下方 6.6px 并撑高整行 */
 #sidebar-files-menu #close-sidebar-menu-btn {
   box-sizing: border-box;
   width: 22px;
   height: 22px;
-  margin-top: -2.6px;
+  margin-top: 1px;
   color: var(--ep-text-secondary);
   opacity: 1;
   line-height: 22px;
@@ -4060,21 +4135,24 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
    新行是带 .active 插入的全新元素，transition 对插入元素不触发，
    animation 对插入与类添加两条路径都会播放；
    旧行淡出仅在类移动路径生效，重建路径旧行被直接移除，
-   已移除元素纯 CSS 无法做出场动画 */
+   已移除元素纯 CSS 无法做出场动画。
+   起点值从行上的变量读取，缺省即透明底与 0 宽竖条：改名行、重命名行
+   把变量设成终点值，同一段动画播起来画面不动（见各自规则） */
 @keyframes ep-active-bg-in {
   from {
-    background-color: transparent;
-    border-left-width: 0;
+    background-color: var(--ep-row-in, transparent);
+    border-left-width: var(--ep-bar-in, 0);
   }
 }
 
 /* 选中切换动画二（新行入场脉冲）：
    新 active 行内容播一次 12px 绿光晕并自 1.02 回落归位，
-   只写 from 帧，to 帧取计算值，悬停中的位移与光晕自然衔接 */
+   只写 from 帧，to 帧取计算值，悬停中的位移与光晕自然衔接；
+   起点值同样从行上的变量读取 */
 @keyframes ep-active-in {
   from {
-    text-shadow: 0 0 12px rgb(119 145 79 / 45%);
-    transform: scale(1.02);
+    text-shadow: var(--ep-glow-in, 0 0 12px rgb(119 145 79 / 45%));
+    transform: var(--ep-scale-in, scale(1.02));
   }
 }
 
@@ -4139,6 +4217,16 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   table-layout: fixed;
 }
 
+/* 侧栏空态提示（未打开文件夹、大纲为空）：走界面字体与淡色 13px，
+   显隐、居中与位置沿用原生 */
+#file-library-list-children:empty::after,
+#file-library-tree:empty::after,
+#outline-content:empty::after {
+  font-family: var(--ep-font-ui);
+  font-size: 13px;
+  color: var(--ep-text-faint);
+}
+
 /* 省略号裁在名称段自己身上（Finder 式保扩展名截断）：
    原生把文件名拆进 name-part 与 ext-part 两个 span，
    标题改 flex 后名称段收缩出省略号，扩展名段恒不收缩完整可见；
@@ -4160,14 +4248,11 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   flex: none;
 }
 
-/* 重命名态仍隐藏标题（本主题 ID 选择器权重更高，须显式重申），
-   并放行裁剪，输入框完整可见 */
+/* 重命名态仍隐藏标题（标题的 flex 规则带 ID，权重压过原生的隐藏规则，
+   须显式重申）。行内容保持裁剪：图标是浮动项，靠行内容这个裁剪容器
+   把浮动体计入行高并圈在本行，放行裁剪会让图标浮动体逃进下一行 */
 #file-library-tree .file-node-on-edit > .file-node-content > .file-node-title {
   display: none;
-}
-
-#file-library-tree .file-node-on-edit > .file-node-content {
-  overflow: visible;
 }
 
 #file-library-tree .file-node-content {
@@ -4212,7 +4297,14 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   padding: 9px 12px 9px 15px;
   border-radius: 8px;
   font-family: var(--ep-font-ui);
-  transition: background-color var(--ep-speed) var(--ep-ease);
+  transform-origin: 0 50%;
+  transition: background-color var(--ep-speed) var(--ep-ease),
+    transform var(--ep-speed) var(--ep-ease-out);
+}
+
+/* 按压：以左缘为轴缩到 99%，与大纲行、文件树的按压同一语言 */
+#file-library .file-list-item.file-library-file-node:active {
+  transform: scale(0.99);
 }
 
 #file-library .file-list-item:hover,
@@ -4351,6 +4443,51 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   opacity: 1;
 }
 
+/* 文件列表重命名：Typora 用同名 class 的 input 直接替换文件名元素，
+   原生 input 规则给它灰色 1px 边框与窗口底色。这里与文件树用同一套
+   样式：透明底、贴盒缘内侧的 1px 主题绿细线（outline，画在选区
+   之上）、4px 圆角，字体、字号、字重与文字色都继承文件名。
+   输入框即文件名行盒：网格行高、路径行与摘要位置不变；
+   左侧外扩 2px 留出选区与细线的间隙，右侧 6px 内边距给长文件名
+   收尾留白，原生 3px 下外边距照旧 */
+#file-library .file-list-item input.file-list-item-file-name {
+  display: block;
+  width: calc(100% + 2px);
+  height: auto;
+  margin: 0 0 3px -2px;
+  padding: 0 6px 0 2px;
+  color: var(--ep-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ep-radius-tip);
+  caret-color: var(--ep-green);
+  outline: 1px solid var(--ep-field-line);
+  outline-offset: -1px;
+}
+
+/* 编辑中的卡片同取当前卡片底色（20% 主题绿，无绿竖条），
+   悬停当前卡片常驻的 26% 提亮在编辑期间不生效，底色保持稳定 */
+#file-library .file-list-item.file-library-file-node:has(> input.file-list-item-file-name) {
+  background-color: var(--ep-active-green);
+}
+
+/* 两种视图的重命名细线以 150ms 淡入；文件树的输入框常驻 DOM、
+   每次进入重命名由 display 切换重新起播，文件列表的输入框每次
+   新建插入，同样起播。系统开启「减弱动态效果」时不做淡入 */
+@media (prefers-reduced-motion: no-preference) {
+
+  #file-library-tree .file-tree-rename-input,
+  #file-library .file-list-item input.file-list-item-file-name {
+    animation: ep-field-in var(--ep-speed) var(--ep-ease);
+  }
+
+  @keyframes ep-field-in {
+    from {
+      outline-color: transparent;
+    }
+  }
+}
+
 /* 文件/大纲标签：悬停圆角底 + 活动底色；下划线缩放淡入，切换带过渡 */
 .info-panel-tab {
   position: relative;
@@ -4368,6 +4505,12 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   opacity: 1;
   background-color: rgb(44 56 48 / 6%);
   transform: translateY(-1px);
+}
+
+/* 按压：回到原位并缩到 96%，底色提一档 */
+.info-panel-tab:active {
+  transform: translateY(0) scale(0.96);
+  background-color: rgb(44 56 48 / 10%);
 }
 
 .info-panel-tab-title {
@@ -4642,8 +4785,14 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   background-color: rgb(44 56 48 / 6%);
 }
 
-/* 目录底部工具行三态：新建常显；文件夹菜单、列表切换与大纲按钮
-   常驻 0.4 幽灵，仅悬停工具行整行恢复 1（不在目录栏悬停时浮现）；
+/* 目录底部工具行：新建、文件夹菜单、列表切换与解除固定全部常驻，
+   常驻取镶边档（--ep-text-chrome，比文件名所在的次级档再低一档，
+   常驻控件排在内容之后）；单键悬停转亮绿字加强绿底，按下轻缩。
+   树形视图常驻可见。列表视图的工具行同样常驻占位、整体透明，
+   指针进入目录栏后与正文页脚同一种浮现（整行淡入加按钮自下方
+   2px 上浮，150ms），移出时同速淡出。
+   ⋮ 菜单打开期间（.show-sidebar-footer-context）与未打开文件夹
+   时的显示仍由原生规则决定。
    不动 .sidebar-footer 的位置尺寸，行贴底与正文卡页脚行对齐 */
 
 /* 文件树工具行上缘的原生分隔线去掉：浮动卡片语言下工具行贴卡底，
@@ -4653,13 +4802,43 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   border-top: 0;
 }
 
+/* 列表视图的工具行：常驻布局、整体透明，淡入淡出都走 150ms 过渡 */
+#typora-sidebar:where(.use-file-list-style.active-tab-files:not(.ty-no-mount-folder)) .sidebar-footer:not(.show-sidebar-footer-context) {
+  display: block;
+  opacity: 0;
+  animation: none;
+  transition: opacity var(--ep-speed) var(--ep-ease);
+}
+
+/* 指针进入目录栏后浮现；选择器与原生悬停规则同形，权重相同、
+   位置在后，原生的 0.5 秒关键帧在这里关掉 */
+.pin-outline #typora-sidebar:where(.use-file-list-style):hover .sidebar-footer:not(.show-sidebar-footer-context) {
+  opacity: 1;
+  animation: none;
+}
+
+/* 浮现时按钮自下方 2px 上浮归位，与正文页脚同步（translate 与按压
+   用的 transform 是两个独立属性，互不覆盖）；
+   系统开启「减弱动态效果」时只淡入、不上浮 */
+@media (prefers-reduced-motion: no-preference) {
+
+  #typora-sidebar:where(.use-file-list-style.active-tab-files:not(.ty-no-mount-folder)) .sidebar-footer:not(.show-sidebar-footer-context) .sidebar-footer-item {
+    translate: 0 2px;
+  }
+
+  .pin-outline #typora-sidebar:where(.use-file-list-style):hover .sidebar-footer:not(.show-sidebar-footer-context) .sidebar-footer-item {
+    translate: 0 0;
+  }
+}
+
 .sidebar-footer .sidebar-footer-item {
   position: relative;
   z-index: 0;
   border-radius: var(--ep-radius-tip);
   transition: color var(--ep-speed) var(--ep-ease),
     opacity var(--ep-speed) var(--ep-ease),
-    transform var(--ep-speed) var(--ep-ease-out);
+    transform var(--ep-speed) var(--ep-ease-out),
+    translate var(--ep-speed) var(--ep-ease-out);
 }
 
 .sidebar-footer .sidebar-footer-item:active {
@@ -4706,29 +4885,21 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   background-color: var(--ep-hover-green-strong);
 }
 
-/* 工具行幽灵态作用域放宽到侧栏全局：原生只有一份
-   #ty-sidebar-footer，列表与树形两模式共用，原按树形专属类
-   .use-file-tree-style 挂规则导致列表模式退回原生样式不一致 */
-#typora-sidebar .sidebar-footer #sidebar-new-file-btn {
-  opacity: 1 !important;
-}
-
+/* 工具行按钮全部常驻：原生在树形模式下把新建以外的按钮设为 0，
+   侧栏悬停才恢复 1，这里一律取 1。作用域放宽到侧栏全局：原生只有
+   一份 #ty-sidebar-footer，列表与树形两模式共用 */
+#typora-sidebar .sidebar-footer #sidebar-new-file-btn,
 #typora-sidebar .sidebar-footer #unpin-outline-btn,
 #typora-sidebar .sidebar-footer #switch-file-list-btn,
 #typora-sidebar .sidebar-footer #sidebar-menu-btn .sidebar-footer-item {
-  opacity: 0.4 !important;
+  opacity: 1 !important;
 }
 
-/* 浮现态与正文页脚统一弱色；单按钮悬停由下方绿色高亮规则接管 */
+/* 常驻取镶边档；单按钮悬停由下方绿色高亮规则接管 */
+#typora-sidebar .sidebar-footer #unpin-outline-btn,
 #typora-sidebar .sidebar-footer #switch-file-list-btn,
 #typora-sidebar .sidebar-footer #sidebar-menu-btn .sidebar-footer-item {
-  color: var(--ep-text-secondary);
-}
-
-#typora-sidebar .sidebar-footer:hover #unpin-outline-btn,
-#typora-sidebar .sidebar-footer:hover #switch-file-list-btn,
-#typora-sidebar .sidebar-footer:hover #sidebar-menu-btn .sidebar-footer-item {
-  opacity: 1 !important;
+  color: var(--ep-text-chrome);
 }
 
 /* 悬停按钮：主题绿高亮（含新建），底色由按钮内薄片承担 */
@@ -4740,15 +4911,13 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   background-color: transparent !important;
 }
 
-/* 新建键常驻亮度对齐工具行悬停时其它按钮的档位
-   （--ep-text-secondary），作为该行常显锚点；亮度增量留给悬停
-   反馈：单键悬停才亮起（文字加深一档到深绿 #4e6b31） */
+/* 新建键图标与其余按钮同档：常驻镶边色，单键悬停转亮绿 */
 #typora-sidebar .sidebar-footer #sidebar-new-file-btn .ty-add {
-  color: var(--ep-text-secondary);
+  color: var(--ep-text-chrome);
 }
 
 #typora-sidebar .sidebar-footer #sidebar-new-file-btn:hover span.ty-add {
-  color: #4e6b31;
+  color: var(--ep-green-bright);
 }
 
 .active-tab-files #info-panel-tab-file .info-panel-tab-border,
@@ -5152,37 +5321,70 @@ li.outline-item-single .outline-expander::after {
   font-weight: 400;
 }
 
-/* 高亮当前条目（大纲「高亮当前标题」与文件树定位共用 .blink-area）：
+/* 高亮当前标题（大纲专用 .blink-area）：
    原生 blink-bg 黄底硬闪 8 次，深色下亮字不可读；JS 固定 2000ms
    摘类，动画内只做 2 秒并停在可见余量，摘类后沿宿主的
    box-shadow 过渡再淡出约 1 秒，总时长约 3 秒；
    洗底走 inset 大扩散 box-shadow：大纲行的 background-color 归悬停
    雾底，激活底色卡与悬停投影各画在独立图层上，box-shadow 通道由
-   高亮独占，三者互不拖慢 */
+   高亮独占，三者互不拖慢。
+   文件面板的行不做高亮：Typora 在重命名、移动等文件操作成功后给
+   目标行挂同一个类 2 秒，文件行上原生的 8 次黄底闪烁（blink-bg）
+   一律关掉，只有下方「当前文件改名空档」一种情况取当前行外观 */
 
 .blink-area {
   border-radius: 7px;
 }
 
-/* 高亮宿主的摘类淡出通道：文件树节点与列表行原本没有过渡规则，
-   只补 box-shadow 与 text-shadow 两档，不碰背景与位移；
-   基线同样声明同几何透明阴影，保证淡出只走透明度通道 */
-#file-library .file-library-node,
-#file-library .file-list-item {
-  box-shadow: inset 0 0 0 1px rgb(119 145 79 / 0%),
-    inset 0 0 0 60px rgb(119 145 79 / 0%);
-  transition: box-shadow 1s var(--ep-ease),
-    text-shadow 800ms var(--ep-ease);
-}
-
-/* 保持值与动画（选择器按宿主逐个压过上面的基线）：
-   动画不设 forwards、末段插值自然落到声明值，1.9s 结束与声明
-   重合无跳变；JS 满 2s 摘类时声明值变基线透明值，属常规声明间
-   变化，宿主的 box-shadow 过渡必然触发、淡出约 1 秒
-   （Chromium 不支持从被移除的动画值起过渡，动画通道不触发） */
-li.outline-item-wrapper > .outline-item.blink-area,
 #file-library .file-library-node.blink-area,
 #file-library .file-list-item.blink-area {
+  animation: none;
+}
+
+/* 当前文件改名后的空档：Typora 先删旧行、按新文件名重建新行，当前
+   文件路径要等主进程回传改名事件之后才更新，新行那时才带上 .active，
+   回传时长不固定。空档里整棵文件树没有任何 .active 行，改名行带
+   .blink-area，这两点同时成立只有这一种情况：改名行按当前行绘制
+   （绿底、绿竖条、正文字色、亮绿图标、祖先文件夹绿字），当前文件行
+   的绿底全程连续。.active 到达后由常规的当前行规则接管，两边取值
+   一致，交接无跳变。
+   重命名非当前文件时，当前文件行仍在树上，规则不命中，改名行提交后
+   不出现任何高亮或动画。
+   当前行入场动画（底色淡入、竖条生长、文字发光与 1.02 缩放）在改名行
+   上起点取终点值：.active 到达时动画照常起播但画面不动；2 秒后摘类时
+   动画属性完全不变，不重新起播。不用负延迟跳到末帧：动画一结束对象
+   就被回收，摘类时延迟一变就重建动画，入场会再播一遍 */
+#file-library-tree:not(:has(.file-library-node.active)) .file-library-node.blink-area > .file-node-background {
+  background-color: var(--ep-active-green);
+  border-left: 4px solid var(--active-file-border-color);
+  border-radius: var(--ep-radius-tip);
+}
+
+#file-library-tree:not(:has(.file-library-node.active)) .file-library-node.blink-area > .file-node-content {
+  color: var(--active-file-text-color);
+}
+
+#file-library-tree:not(:has(.file-library-node.active)) .file-library-node.blink-area .file-node-icon {
+  color: var(--ep-green-bright) !important;
+}
+
+#file-library-tree:not(:has(.file-library-node.active)) :where(.file-tree-node:has(> .file-node-children .file-library-node.blink-area)) > .file-node-content {
+  color: var(--ep-green);
+}
+
+#file-library .file-library-node.blink-area {
+  --ep-row-in: var(--ep-active-green);
+  --ep-bar-in: 4px;
+  --ep-glow-in: none;
+  --ep-scale-in: none;
+}
+
+/* 保持值与动画：
+   动画不设 forwards、末段插值自然落到声明值，1.9s 结束与声明
+   重合无跳变；JS 满 2s 摘类时声明值变回透明值，属常规声明间
+   变化，宿主的 box-shadow 过渡必然触发、淡出约 1 秒
+   （Chromium 不支持从被移除的动画值起过渡，动画通道不触发） */
+li.outline-item-wrapper > .outline-item.blink-area {
   box-shadow: inset 0 0 0 1px rgb(119 145 79 / 22%),
     inset 0 0 0 60px rgb(119 145 79 / 15%);
   text-shadow: 0 0 6px rgb(119 145 79 / 27%);
@@ -5224,7 +5426,7 @@ li.outline-item-wrapper > .outline-item.blink-area,
 }
 
 /* --------------------------------------------------------------------------
-   界面：底部状态栏（页脚行入正文卡，幽灵态浮现）
+   界面：底部状态栏（页脚行入正文卡，常驻隐藏，悬停浮现）
    与目录栏工具行同线：目录卡底 7px、正文卡底 8px，缩放后下缘重合
    -------------------------------------------------------------------------- */
 
@@ -5237,7 +5439,7 @@ footer.ty-footer {
   left: 8px !important;
   background: transparent;
   border: none;
-  opacity: 0.35;
+  opacity: 0;
   transition: opacity var(--ep-speed) var(--ep-ease);
 }
 
@@ -5250,7 +5452,13 @@ footer.ty-footer {
   display: none !important;
 }
 
-footer.ty-footer:hover {
+/* 浮现条件：指针进入页脚行、键盘焦点进入页脚、字数统计或拼写检查
+   面板打开期间。面板打开与键盘焦点两类必须保持可见：悬停出现的
+   内容在被使用时不能随指针离开而消失（WCAG 1.4.13） */
+footer.ty-footer:hover,
+footer.ty-footer:focus-within,
+body.ty-show-word-count footer.ty-footer,
+body.ty-show-spell-check footer.ty-footer {
   opacity: 1;
 }
 
@@ -5261,9 +5469,12 @@ footer.ty-footer,
   font-family: var(--ep-font-ui);
 }
 
+/* 页脚常驻取镶边档（--ep-text-chrome）：页脚是悬停才出现的界面镶边，
+   与目录工具行同档，悬停整行浮现时比正文低两档，不与正文争亮；
+   单个按钮悬停再转主题绿（规则在下方） */
 footer.ty-footer .footer-item {
   position: relative;
-  color: var(--ep-text-secondary);
+  color: var(--ep-text-chrome);
   /* 按钮盒收进页脚条内：盒底离正文卡底边框约 3px，
      底色铺满盒子不越界 */
   margin-top: 0;
@@ -5272,7 +5483,25 @@ footer.ty-footer .footer-item {
   border-radius: var(--ep-radius-tip);
   transition: background-color var(--ep-speed) var(--ep-ease),
     color var(--ep-speed) var(--ep-ease),
-    transform var(--ep-speed) var(--ep-ease-out);
+    transform var(--ep-speed) var(--ep-ease-out),
+    translate var(--ep-speed) var(--ep-ease-out);
+}
+
+/* 浮现时按钮自下方 2px 上浮归位，与整行淡入同步（150ms）；
+   translate 与按压用的 transform 是两个独立属性，互不覆盖。
+   系统开启「减弱动态效果」时只淡入、不上浮 */
+@media (prefers-reduced-motion: no-preference) {
+
+  footer.ty-footer .footer-item {
+    translate: 0 2px;
+  }
+
+  footer.ty-footer:hover .footer-item,
+  footer.ty-footer:focus-within .footer-item,
+  body.ty-show-word-count footer.ty-footer .footer-item,
+  body.ty-show-spell-check footer.ty-footer .footer-item {
+    translate: 0 0;
+  }
 }
 
 /* 字数与拼写检查按钮盒收平（去 8px 底 padding 与 -8px 负外边距），
@@ -5307,11 +5536,14 @@ body.ty-show-word-count #footer-word-count {
   background-color: var(--ep-hover-green-strong);
 }
 
-/* 页脚按钮透明度统一为 1，深浅由整条页脚的 .35/1 控制 */
+/* 页脚按钮透明度统一为 1，显隐由整条页脚的 0/1 控制。
+   拼写检查按钮的原生规则是常驻 0、页脚悬停 1，配 300ms ease-in-out，
+   与页脚其余按钮不同拍；一并归 1 后跟随整行 */
 footer.ty-footer #outline-btn,
 footer.ty-footer #toggle-sourceview-btn,
-footer.ty-footer #footer-word-count {
-  color: var(--ep-text-secondary);
+footer.ty-footer #footer-word-count,
+body #footer-spell-check {
+  color: var(--ep-text-chrome);
   opacity: 1 !important;
 }
 
@@ -5333,6 +5565,15 @@ body #footer-spell-check:hover {
 
 footer.ty-footer #outline-btn:hover {
   color: var(--ep-green-bright) !important;
+}
+
+/* 目录按钮按压：图标整体缩到 92% */
+footer.ty-footer #outline-btn {
+  transition: transform 120ms var(--ep-ease);
+}
+
+footer.ty-footer #outline-btn:active {
+  transform: scale(0.92);
 }
 
 /* 悬停规则写四角简写会覆盖掉常驻大圆角，这里单独补回外下角：
@@ -6739,34 +6980,229 @@ body #spell-check-panel {
   margin: 5px 12px;
 }
 
+/* 快速打开面板（Ctrl + P）：600px 宽的浮层卡，8px 内边距，
+   输入框与结果行各自带圆角，不贴着卡片弧线。
+   面板水平居中靠自身左移一半：查找框、分组标题、结果行同宽，
+   卡内左右留白一致。目录栏固定时以正文卡为基准居中
+   （正文卡左缘 = 目录栏宽 + 16px，右缘 = 窗口宽 - 8px） */
 #typora-quick-open {
+  width: 600px;
+  max-width: calc(100vw - 16px);
+  margin-left: 0;
+  padding: 8px;
+  translate: -50% 0;
   background: var(--ep-bg-popover);
   border: 1px solid var(--ep-line-2);
   border-radius: var(--ep-radius-block);
   box-shadow: var(--ep-shadow-float);
 }
 
-/* 快速打开面板行：补行级三态（悬停绿微光、选中常驻、按压轻缩） */
+.typora-node.pin-outline:not(.megamenu-opened):not(.typora-sourceview-on) #typora-quick-open {
+  left: calc((100vw + var(--sidebar-width) + 8px) / 2);
+}
+
+/* 查找框：与侧栏查找框同一套三态 token 与同一几何
+   （常态淡染底加二档描边，悬停描边提到三档，聚焦描边转主题绿、
+   底色提一档并带 2px 光环；30px 高、6px 圆角、界面字体）；
+   原生的 #ddd 直角边框一并撤掉。
+   外边距归零、块级排布：主题给任务列表复选框写的通用 input 规则
+   带 8px 外边距，不归零时查找框整体右移下移、右缘顶到面板内缘 */
+#typora-quick-open-input input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  max-height: none;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--ep-text);
+  caret-color: var(--ep-green);
+  font-family: var(--ep-font-ui);
+  font-size: 14px;
+  line-height: normal;
+  background: var(--ep-input-bg);
+  border: 1px solid var(--ep-input-border);
+  border-radius: var(--ep-radius-chip);
+  box-shadow: none;
+  outline: none;
+  transition: border-color var(--ep-speed) var(--ep-ease),
+    background-color var(--ep-speed) var(--ep-ease),
+    box-shadow var(--ep-speed) var(--ep-ease);
+}
+
+#typora-quick-open-input input:not(:focus):hover {
+  border-color: var(--ep-input-border-hover);
+}
+
+#typora-quick-open-input input:focus {
+  background: var(--ep-input-bg-focus);
+  border-color: var(--ep-input-border-focus);
+  box-shadow: var(--ep-input-ring);
+}
+
+#typora-quick-open-input input::placeholder {
+  color: var(--ep-text-secondary);
+}
+
+/* 结果列表：不设滚动条，滚轮与上下方向键照常滚动。
+   原生滚动条占掉右侧一条宽度，结果行比查找框窄、卡内左右留白不等；
+   去掉后查找框、分组标题与结果行上下同宽。
+   可视高度 332px：带一个分组标题（20px）时是 7 整行加 32px，
+   第 8 行文字完整露出、底色块被下缘截断，提示下面还有内容；
+   原生的 320px 会把这一行的文字拦腰截断 */
+.typora-quick-open-list {
+  max-height: 332px;
+  margin-top: 4px;
+  scrollbar-width: none;
+}
+
+.typora-quick-open-list::-webkit-scrollbar {
+  display: none;
+}
+
+/* 结果行：单行 40px（Typora 的虚拟列表按 40px 定位），文件名居左、
+   所在路径居右，两者同在一行，路径只属于这一行的文件。
+   超长时的分配：路径只占文字本身的宽度，上限四成；文件名拿剩余宽度，
+   最窄近六成，超出部分尾部省略。路径超长时四成处截断，截的是开头、
+   留的是尾部（离文件最近的目录），左缘 12px 渐隐。
+   底色块画在行内的薄片上，不铺满整行：上下各收进 3px，块高 34px，
+   相邻两块之间留 6px 空隙，悬停块与键盘光标块相邻时不粘连。
+   块与查找框同宽，6px 圆角胶囊，不加绿条 */
 .typora-quick-open-item {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 40px;
+  padding: 0 12px;
+  color: var(--ep-text);
+  font-family: var(--ep-font-ui);
+  font-size: 14px;
   transform-origin: 0 50%;
-  transition: background-color var(--ep-speed) var(--ep-ease),
-    color var(--ep-speed) var(--ep-ease),
+  transition: color var(--ep-speed) var(--ep-ease),
     transform var(--ep-speed) var(--ep-ease-out);
 }
 
-.typora-quick-open-item:hover {
+.typora-quick-open-item::before {
+  content: '';
+  position: absolute;
+  inset: 3px 0;
+  z-index: -1;
+  border-radius: var(--ep-radius-chip);
+  background-color: transparent;
+  transition: background-color var(--ep-speed) var(--ep-ease);
+}
+
+.typora-quick-open-item-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 22px;
+  max-height: none;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 路径：12px 淡色靠右，只占文字本身的宽度（原生 width:100% 归 auto），
+   不参与收缩。路径盒自成一个弹性容器、内容贴右端：文字比盒宽时
+   向左溢出并被裁掉，留在盒内的是路径尾部；左内边距与同宽的渐隐
+   遮罩只盖住被裁的开头，短路径左侧是空白不受影响。
+   不用 text-align:right，超长的右对齐文字在 Chromium 里仍从左端
+   起排、向右溢出；也不用省略号，省略号落在右端、裁掉尾部。
+   根目录下的文件没有路径文字，整块不占位，文件名独占一行。
+   带底色的行升到次级色 */
+.typora-quick-open-item-path {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  width: auto;
+  max-width: 40%;
+  min-width: 0;
+  margin-top: 0;
+  padding-left: 12px;
+  overflow: hidden;
+  color: var(--ep-text-faint);
+  font-family: var(--ep-font-ui);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: right;
+  text-overflow: clip;
+  white-space: nowrap;
+  opacity: 1;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px);
+  mask-image: linear-gradient(to right, transparent 0, #000 12px);
+}
+
+.typora-quick-open-item-path:empty {
+  display: none;
+}
+
+.typora-quick-open-item:hover .typora-quick-open-item-path {
+  color: var(--ep-text-secondary);
+}
+
+/* 命中片段：Typora 用 <b> 包住，加粗并取亮绿 */
+.typora-quick-open-item b {
+  font-weight: 700;
   color: var(--ep-green-bright);
+}
+
+/* 悬停：10% 绿底 */
+.typora-quick-open-item:hover {
+  color: var(--ep-text);
+}
+
+.typora-quick-open-item:hover::before {
   background-color: var(--ep-hover-green);
 }
 
+/* 键盘光标不显示：Typora 面板打开时给第一项挂 .active，上下方向键
+   把它移到别的行，回车打开它所在的文件。这个类只撤掉原生的选中底色，
+   不另画光标；面板打开与按键移动时都没有高亮，回车打开的是脚本
+   记着的那一行（默认第一项） */
 .typora-quick-open-item.active {
-  color: var(--ep-green-bright);
-  background-color: rgb(119 145 79 / 13%);
+  color: var(--ep-text);
+  background-color: transparent;
+  border-color: transparent;
 }
 
+/* 按下：14% 绿底并以左缘为轴缩到 99% */
 .typora-quick-open-item:active {
-  background-color: rgb(119 145 79 / 12%);
   transform: scale(0.99);
+}
+
+.typora-quick-open-item:active::before {
+  background-color: var(--ep-hover-green-strong);
+}
+
+/* 分组标题（最近文件、文件结果）与「正在收集」提示行：界面字体 12px
+   淡色，左右内边距与结果行的文字起点对齐。
+   标题盒保持原生的 4px 上外边距加 16px 行高：Typora 脚本在前面没有
+   分组时用内联 height:0 收起「文件结果」标题，按 20px 计算滚动定位，
+   标题上不能再有纵向内边距或分隔线，否则收起后残留一条被裁的字头。
+   分组之间只用标题分隔，不画分隔线 */
+.ty-quick-open-category-title {
+  height: 16px;
+  margin-top: 4px;
+  padding: 0 12px;
+  color: var(--ep-text-faint);
+  font-family: var(--ep-font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  opacity: 1;
+}
+
+.ty-quick-open-category.ty-has-prev .ty-quick-open-category-title {
+  border-top: 0;
+}
+
+.typora-quick-open-info-item {
+  padding-left: 12px;
+  color: var(--ep-text-faint);
+  font-family: var(--ep-font-ui);
+  font-size: 12px;
 }
 
 .modal-content {

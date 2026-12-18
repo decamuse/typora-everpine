@@ -9,7 +9,7 @@ author: Decamuse
 
 ## 文本样式
 
-正文段落。**加粗暖黄**、***粗斜体***、*斜体不染色*、~~删除线弱化~~、`行内代码泡沫青chip`、[超链接绿色](https://typora.io)、[文内锚点](#表格)、自动链接 <https://typora.io>、<kbd>Ctrl</kbd>+<kbd>D</kbd> 键帽、==mark 高亮暖黄底==、上标 X^2^ 与下标 H~2~O、表情符号 :smile:。
+正文段落。**加粗暖黄**、***粗斜体***、*斜体不染色*、~~删除线弱化~~、`行内代码泡沫青chip`、[超链接绿色](https://typora.io)、自动链接 <https://typora.io>、[文内锚点](#表格)、<kbd>Ctrl</kbd>+<kbd>D</kbd> 键帽、==mark 高亮暖黄底==、上标 X^2^ 与下标 H~2~O、表情符号 :smile:。
 
 脚注引用 [^note]、长文本脚注 [^long]、含链接与代码的脚注 [^rich]、含公式的脚注 [^math]。
 
