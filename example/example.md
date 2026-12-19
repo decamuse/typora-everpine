@@ -184,20 +184,24 @@ plain text block
 
 行内公式 $E = mc^2$ 与块级公式：
 
-$$\int_{0}^{1} x^2 \, dx = \frac{1}{3}$$
-
+$$
+\int_{0}^{1} x^2 \, dx = \frac{1}{3}
+$$
 矩阵与行列式：
 
-$$A = \begin{pmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn} \end{pmatrix}$$
-
+$$
+A = \begin{pmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn} \end{pmatrix}
+$$
 多行推导（按等号对齐）：
 
-$$\begin{aligned} \nabla \cdot \mathbf{E} &= \frac{\rho}{\varepsilon_0} \\ \nabla \cdot \mathbf{B} &= 0 \\ \nabla \times \mathbf{E} &= -\frac{\partial \mathbf{B}}{\partial t} \end{aligned}$$
-
+$$
+\begin{aligned} \nabla \cdot \mathbf{E} &= \frac{\rho}{\varepsilon_0} \\ \nabla \cdot \mathbf{B} &= 0 \\ \nabla \times \mathbf{E} &= -\frac{\partial \mathbf{B}}{\partial t} \end{aligned}
+$$
 分段函数与极限：
 
-$$g(x) = \begin{cases} \dfrac{\sin x}{x}, & x \neq 0 \\[2ex] 1, & x = 0 \end{cases} \qquad \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e$$
-
+$$
+g(x) = \begin{cases} \dfrac{\sin x}{x}, & x \neq 0 \\[2ex] 1, & x = 0 \end{cases} \qquad \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e
+$$
 
 
 ## 图片
@@ -232,3 +236,4 @@ $$g(x) = \begin{cases} \dfrac{\sin x}{x}, & x \neq 0 \\[2ex] 1, & x = 0 \end{cas
 [^long]: 长文本脚注：这条脚注的文字足够长，用于验证悬停预览卡在最大宽度处换行的排版效果，纸面上的行距与留白以此为准，再补一段文字让它超过两行，观察换行后的边缘对齐。
 [^rich]: 含富文本的脚注：验证 [外部链接](https://typora.io)、`行内代码`、*斜体不染色*、~~删除线弱化~~、<kbd>Ctrl</kbd>+<kbd>D</kbd> 键帽、==mark 高亮暖黄底== 与 **加粗** 在悬停预览卡内的样式。
 [^math]: 含公式的脚注：验证悬停预览卡内 $E = mc^2$ 的主题绿渲染。
+

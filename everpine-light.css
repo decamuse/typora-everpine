@@ -382,6 +382,22 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened):no
   background: transparent;
 }
 
+/* 全屏态（F11）：原生把文件名与窗口按钮一并隐藏，指针悬停顶栏时两者
+   同时显示。这里拆开：文件名常驻在菜单按钮旁，显示方式与窗口化时
+   相同；窗口按钮保留悬停浮现 */
+.typora-fullscreen #title-text {
+  display: block !important;
+}
+
+/* 全屏态的悬停区只有顶部一行：顶栏为页签栏加高到卡顶后，悬停的命中
+   范围覆盖卡顶以上的整条，指针停在页签栏的空白处也会让窗口按钮
+   浮现。clip-path 把顶栏的命中范围裁剪到顶部一行，页签栏区域不再
+   触发；顶栏的盒尺寸不变，大纲跳转时标题的停留位置不受影响。守卫
+   与上方加高规则一致 */
+body.typora-fullscreen:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened):not(.on-search-panel-open):not(.show-preference-panel) #top-titlebar {
+  clip-path: inset(0 0 calc(40px + 8px) 0);
+}
+
 /* 页签栏抬到原生 header 之上并退出拖拽区：header（z-index 900）是
    顶栏的父容器，顶栏加高后其 -webkit-app-region: drag 在窗口管理器
    一层罩住 28～68px 的整条页签栏，悬停与点击被系统当作拖拽吞掉
@@ -2607,23 +2623,23 @@ figure {
   margin: 0 auto;
 }
 
-/* 数学公式块：与图表栅栏不同源的 rawblock 机制。阅读态是「公式
-   容器」，坐目录色面板。编辑态整体换成「Math 工具条加面板」，面
-   板内自上而下是 $$ 定界符、源码编辑器、$$ 定界符、实时预览，只
-   有两层表面：面板取代码底色，是唯一的卡片；实时预览是面板底的
-   一层浅色面，取面板底色。两层都不设描边，由底色与投影定边；块
-   级段距统一 2rem，与图表块同一节奏，公式外距归零，公式与卡边
-   的距离由内边距控制 */
+/* 数学公式块：与图表栅栏不同源的 rawblock 机制。阅读态与悬停态
+   只呈现公式本身：容器不设底色、描边、投影与内边距，公式居中。
+   编辑态整体换成「Math 工具条加面板」，面板内自上而下是 $$ 定
+   界符、源码编辑器、$$ 定界符、实时预览，只有两层表面：面板取
+   代码底色，是唯一的卡片；实时预览是面板底的一层浅色面，取面
+   板底色，与 $$ 定界符相距 12px，不另加投影。两层都不设描边，
+   由底色与投影定边；块级段距统一 2rem，与图表块同一节奏，公
+   式外距归零 */
 #write .md-math-block {
   margin: 0 0 2rem;
 }
 
 #write .md-math-block .md-rawblock-container {
-  background: var(--ep-bg-panel);
-  border: 1px solid transparent;
-  border-radius: var(--ep-radius-code);
-  box-shadow: var(--ep-shadow-embed);
-  padding: 8px 12px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
 }
 
 #write .md-math-block mjx-container[display="true"] {
@@ -2657,20 +2673,17 @@ figure {
   box-shadow: none;
 }
 
-/* 实时预览：面板底部的一层浅色面，内边距对齐阅读态的公式卡 */
+/* 实时预览：面板底部的一层浅色面，与 $$ 定界符相距 12px，不另加投影 */
 #write .md-math-block .md-mathjax-preview {
   background: var(--ep-bg-panel);
   border: 1px solid transparent;
   border-radius: var(--ep-radius-block);
-  box-shadow: var(--ep-shadow-embed);
   padding: 8px 12px;
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
-/* 公式块放在引用块与警告框内：外层框已带投影，内层各面不再投影 */
-#write :is(blockquote, .md-alert) .md-math-block .md-rawblock-container,
-#write :is(blockquote, .md-alert) .md-math-block .md-mathblock-panel,
-#write :is(blockquote, .md-alert) .md-math-block .md-mathjax-preview {
+/* 公式块放在引用块与警告框内：外层框已带投影，编辑卡片不再投影 */
+#write :is(blockquote, .md-alert) .md-math-block .md-mathblock-panel {
   box-shadow: none;
 }
 
@@ -10669,17 +10682,19 @@ body.typora-export .outline-content .outline-h6 > .outline-item .outline-label::
 }
 
 
-/* 独行公式（单行 $$..$$ 独占正文行）：Typora 按行内公式记录，独占
-   一行的这种公式与块级公式同一节奏。判别特征是 only-child：Typora
-   把段落里的普通文字包在 span.md-plain 里，只有公式独占一行时它才
-   是所在段落唯一的元素。阅读态只呈现公式本身，不套代码卡 */
-#write .md-inline-math:only-child {
+/* 独行公式（$ 或 $$ 独占正文行）：判别条件是 only-child，公式独占
+   一行时它是所在段落唯一的元素；选择器还要求 pattern="$$" 属性。
+   Typora 1.14.18 不在公式元素上写 pattern 属性，独行公式因此全部
+   按行内公式处理：阅读态不居中成块，编辑态走行内卡。属性被写入
+   时，$$ 独行公式才按下面的块级样式呈现。阅读态只呈现公式本身，
+   不套代码卡 */
+#write .md-inline-math[pattern="$$"]:only-child {
   display: block;
   margin: 0 0 2rem;
   text-align: center;
 }
 
-#write .md-inline-math:only-child mjx-container {
+#write .md-inline-math[pattern="$$"]:only-child mjx-container {
   margin: 0;
 }
 
@@ -10687,7 +10702,7 @@ body.typora-export .outline-content .outline-h6 > .outline-item .outline-label::
    卡片取代码底色，自上而下四行：起始 $$、源码、结束 $$、排版结
    果。排版结果是面板底色的浅色面，排在卡片常规流里，与源码相距
    12px，卡片高度随公式长度增长。源码左对齐，公式居中 */
-#write .md-inline-math:only-child.md-expand {
+#write .md-inline-math[pattern="$$"]:only-child.md-expand {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -10701,29 +10716,29 @@ body.typora-export .outline-content .outline-h6 > .outline-item .outline-label::
 
 /* Typora 把源码与排版结果装在同一枚行内容器里，且排版结果排在源码
    之前。容器只保留结构，两者直接成为卡片的子项，再按次序排列 */
-#write .md-inline-math:only-child.md-expand .md-inline-math-container {
+#write .md-inline-math[pattern="$$"]:only-child.md-expand .md-inline-math-container {
   display: contents;
 }
 
-#write .md-inline-math:only-child.md-expand > .md-before {
+#write .md-inline-math[pattern="$$"]:only-child.md-expand > .md-before {
   order: 0;
 }
 
-#write .md-inline-math:only-child.md-expand .md-inline-math-container > script {
+#write .md-inline-math[pattern="$$"]:only-child.md-expand .md-inline-math-container > script {
   order: 1;
 }
 
-#write .md-inline-math:only-child.md-expand > .md-after,
-#write .md-inline-math:only-child.md-expand > .md-math-after-sym {
+#write .md-inline-math[pattern="$$"]:only-child.md-expand > .md-after,
+#write .md-inline-math[pattern="$$"]:only-child.md-expand > .md-math-after-sym {
   order: 2;
 }
 
 /* 公式末尾的占位元素只装一个零宽字符，纵排后独占一行，行高归零 */
-#write .md-inline-math:only-child.md-expand > .md-math-after-sym {
+#write .md-inline-math[pattern="$$"]:only-child.md-expand > .md-math-after-sym {
   line-height: 0;
 }
 
-#write .md-inline-math:only-child.md-expand .md-inline-math-container > mjx-container {
+#write .md-inline-math[pattern="$$"]:only-child.md-expand .md-inline-math-container > mjx-container {
   order: 3;
   display: block !important;
   padding: 8px 12px;
@@ -10739,11 +10754,14 @@ body.typora-export .outline-content .outline-h6 > .outline-item .outline-label::
    $$、源码与 $$，下行是排版结果面，与上行相距 12px。卡片以首行
    基线嵌在句子里，前后文字与源码齐线；卡片随预览增高，后文接在
    卡片之后并顺延到预览下方。源码过长时卡片落到下一行并在行内换行。
+   预览面比上行宽时，多出的宽度由首尾两条弹性列平分，上行与预览
+   面同为居中。$ 定界符与源码之间各留 0.4em：定界符是语法标点，
+   与源码分开后两者更容易辨认；外边距不参与源码的整段选中高亮
    行内卡不设投影，与行内代码同一处理。四边内边距同为 10px：点开时
    源码整段选中，高亮铺满首行的行盒，上方留白因此与左右、下方等距 */
-#write .md-inline-math.md-expand:not(:only-child) {
+#write .md-inline-math.md-expand:not([pattern="$$"]:only-child) {
   display: inline-grid;
-  grid-template-columns: auto minmax(0, max-content) auto auto;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, max-content) max-content max-content minmax(0, 1fr);
   align-items: baseline;
   padding: 10px;
   text-align: left;
@@ -10753,28 +10771,29 @@ body.typora-export .outline-content .outline-h6 > .outline-item .outline-label::
   border-radius: var(--ep-radius-code);
 }
 
-#write .md-inline-math.md-expand:not(:only-child) .md-inline-math-container {
+#write .md-inline-math.md-expand:not([pattern="$$"]:only-child) .md-inline-math-container {
   display: contents;
 }
 
-#write .md-inline-math.md-expand:not(:only-child) > .md-before {
-  grid-area: 1 / 1;
+#write .md-inline-math.md-expand:not([pattern="$$"]:only-child) > .md-before {
+  grid-area: 1 / 2;
 }
 
-#write .md-inline-math.md-expand:not(:only-child) .md-inline-math-container > script {
-  grid-area: 1 / 2;
+#write .md-inline-math.md-expand:not([pattern="$$"]:only-child) .md-inline-math-container > script {
+  grid-area: 1 / 3;
+  margin: 0 0.4em;
   overflow-wrap: anywhere;
 }
 
-#write .md-inline-math.md-expand:not(:only-child) > .md-after {
-  grid-area: 1 / 3;
-}
-
-#write .md-inline-math.md-expand:not(:only-child) > .md-math-after-sym {
+#write .md-inline-math.md-expand:not([pattern="$$"]:only-child) > .md-after {
   grid-area: 1 / 4;
 }
 
-#write .md-inline-math.md-expand:not(:only-child) .md-inline-math-container > mjx-container {
+#write .md-inline-math.md-expand:not([pattern="$$"]:only-child) > .md-math-after-sym {
+  grid-area: 1 / 5;
+}
+
+#write .md-inline-math.md-expand:not([pattern="$$"]:only-child) .md-inline-math-container > mjx-container {
   grid-area: 2 / 1 / 3 / -1;
   display: block !important;
   min-width: 0;
@@ -10799,13 +10818,13 @@ body:has(#write .md-inline-math.md-expand .md-inline-math-container mjx-containe
 
 /* 独行公式刚输入、尚无排版结果的一瞬间：浮层水平居中于公式块，
    菱形指针随浮层居中；点击不落到浮层上 */
-body:has(#write .md-inline-math.md-expand:only-child) #math-inline-preview.code-tooltip {
+body:has(#write .md-inline-math[pattern="$$"].md-expand:only-child) #math-inline-preview.code-tooltip {
   pointer-events: none;
   left: 50% !important;
   transform: translateX(-50%) !important;
 }
 
-body:has(#write .md-inline-math.md-expand:only-child) #math-inline-preview.code-tooltip {
+body:has(#write .md-inline-math[pattern="$$"].md-expand:only-child) #math-inline-preview.code-tooltip {
   background: var(--ep-bg-tip) !important;
   border: 1px solid var(--ep-line-2);
   border-radius: var(--ep-radius-block);
