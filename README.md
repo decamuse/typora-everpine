@@ -84,7 +84,7 @@ Typora 主题文件夹的默认路径：
 
 1. 「文件」 → 「偏好设置」 → 「导出」 → 「Word (.docx)」；
 
-2.  「自定义参数」中填入过滤器参数，将路径替换为 `reference\everpine-alert.lua` 实际存放位置：
+2.  「自定义参数」手动填入过滤器参数（将 `reference\everpine-alert.lua` 替换为实际绝对路径）：
 
    ```shell
    --lua-filter reference\everpine-alert.lua

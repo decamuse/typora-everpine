@@ -93,7 +93,7 @@ body {
    -------------------------------------------------------------------------- */
 
 :root {
-  /* 字体：按文档结构分三类，改一处即全主题生效 */
+  /* 字体：按文档结构分四类，改一处即全主题生效 */
   /* 正文：标题、段落、列表、表格、引用与左侧大纲 */
   --ep-font-body: 'Source Han Serif SC', 'SourceHanSansSC', 'PingFang SC',
     'Microsoft YaHei', sans-serif;
@@ -103,6 +103,9 @@ body {
   /* 界面：菜单、标题栏、窗口标签、文件树、偏好设置与正文目录标签 */
   --ep-font-ui: 'Zhuque Fangsong (technical preview)', 'lxgwwenkai', 
     'SourceHanSansSC', sans-serif;
+  /* 源码：源代码模式的正文，拉丁字母与数字取 Cascadia Mono，中文回落到
+     正文字体；标题仍取正文字体，行内代码与围栏代码仍取代码字体 */
+  --ep-font-source: 'Cascadia Mono', var(--ep-font-body);
 
   /* Typora 官方接口变量 */
 
@@ -3121,12 +3124,88 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
 }
 
 /* --------------------------------------------------------------------------
-   源码模式（.cm-s-typora-default）：同一套配色映射
+   源代码模式（.cm-s-typora-default）：与正文卡同框的源码视图
    -------------------------------------------------------------------------- */
 
-.cm-s-typora-default .CodeMirror {
+/* 编辑层与正文卡同框：原生 #typora-source 是铺满窗口的 fixed 全屏层，
+   底色承袭正文卡，整层盖掉卡片圆角与四周窗缝。这里整层透空，左右与
+   下缘内缩到正文卡的内沿，上缘由下方的镜像规则贴到卡片顶，源码态
+   完整呈现正文卡框，滚动条画在卡内右侧，与阅读态的正文滚动条同位 */
+.typora-sourceview-on #typora-source {
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  background: transparent;
+}
+
+.typora-sourceview-on #typora-source .CodeMirror,
+.typora-sourceview-on #typora-source .CodeMirror-gutters {
+  background: transparent;
+}
+
+/* 栏宽：源码栏最宽 1200px 居中（原生 800px），左右各留 4rem 内边距
+   （默认根字号下 56px），随根字号缩放，行号落在左内边距里；顶内边距
+   56px 让首行与阅读态第一段的起点同高，底内边距 60px 让末行滚到底时
+   让开页脚行 */
+.typora-sourceview-on #typora-source .CodeMirror-lines {
+  max-width: 1200px;
+  padding: 56px 4rem 60px;
+}
+
+/* 编辑层顶随卡片顶（六条）：原生把编辑层顶固定在页内 28px，查找面板
+   打开时移到 48px（替换态 64px），与正文卡顶不同步，源码首行会移出
+   卡片上沿。正文卡顶在每种状态下各有一条规则，这里按同样的生效
+   条件把编辑层顶镜像到卡片顶：经典模式无页签、有页签栏、查找态分
+   无页签与有页签各两档。通知与替换提示行两种状态已有镜像规则（见
+   通知与查找面板两节），这里用 :not 让开。编辑层顶与卡片顶重合后，
+   首行的位置只由顶内边距决定，各状态一致 */
+body.typora-sourceview-on.native-window:not(:has(#plugin-window-tab:not(.plugin-common-hidden))):not(.megamenu-opened):not(.ty-show-notification):not(:has(#md-searchpanel.searchpanel-msg-mode)) content #typora-source {
+  top: calc(var(--ep-top-baseline) + 8px) !important;
+}
+
+body.typora-sourceview-on:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened):not(.on-search-panel-open) content #typora-source {
+  top: calc(var(--ep-top-baseline) + 40px + 8px) !important;
+}
+
+body.typora-sourceview-on.on-search-panel-open:not(.native-window):not(:has(#plugin-window-tab:not(.plugin-common-hidden))):not(:has(#md-searchpanel.searchpanel-msg-mode)) content #typora-source {
+  top: 100px !important;
+}
+
+body.typora-sourceview-on.on-search-panel-open.on-replace-panel-open:not(.native-window):not(:has(#plugin-window-tab:not(.plugin-common-hidden))):not(:has(#md-searchpanel.searchpanel-msg-mode)) content #typora-source {
+  top: 144px !important;
+}
+
+body.typora-sourceview-on:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on-search-panel-open:not(:has(#md-searchpanel.searchpanel-msg-mode)) content #typora-source {
+  top: calc(var(--ep-top-baseline) + 40px + 8px + 56px + 8px) !important;
+}
+
+body.typora-sourceview-on:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on-search-panel-open.on-replace-panel-open:not(:has(#md-searchpanel.searchpanel-msg-mode)) content #typora-source {
+  top: calc(var(--ep-top-baseline) + 40px + 8px + 56px + 8px + 44px) !important;
+}
+
+/* 滚动条轨道上下内缩，滑块不顶到卡片圆角，与正文滚动条一致 */
+#typora-source .CodeMirror-scroll::-webkit-scrollbar-track,
+#typora-source .CodeMirror-vscrollbar::-webkit-scrollbar-track {
+  margin-top: 18px;
+  margin-bottom: 18px;
+}
+
+/* 字体按角色区分，层级与阅读态一一对应，质感另成一套：正文取源码字体
+   （拉丁字母与数字等宽，中文取正文字体），1rem、行高 1.65 与 #write
+   相同；标题行取正文字体并加粗（规则见下方标题行）；行内代码与围栏
+   代码取代码字体，0.95rem 与代码块同号。行内代码的代码字体由 Typora
+   原生规则给出（--monospace） */
+.typora-sourceview-on #typora-source .CodeMirror {
   color: var(--ep-text);
-  background: var(--ep-bg-card);
+  font-family: var(--ep-font-source);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/* 围栏代码里的每个 token 都带 cm-overlay 类，代码字体由 Typora 的
+   原生规则给出，这里只把字号收到 0.95rem，与代码块同号 */
+.cm-s-typora-default .cm-overlay {
+  font-size: 0.95rem;
 }
 
 .cm-s-typora-default .CodeMirror-cursor {
@@ -3145,18 +3224,164 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
   border: none;
 }
 
-.cm-s-typora-default .CodeMirror-linenumber {
-  color: var(--ep-text-faint);
+/* 行号：代码字体的刻度档，只在首行、末行、每十行与当前行出现
+   （原生规则）。右缘对齐在正文左侧 1.25rem 处，位数再多也不向左
+   溢出：原生把行号槽的左缘定在正文左侧 6ch 处并左对齐，根字号调大
+   后 6ch 超过色带左缘所在的 4rem，数字贴到色带边上。行高取正文
+   行高 1.65rem，数字与正文基线对齐。原生把行号槽整体压到 60% 不
+   透明度，数字边缘发虚，这里改为实色 */
+.typora-sourceview-on #typora-source .CodeMirror-gutter-wrapper {
+  right: 100%;
+  left: auto !important;
+  min-width: 0 !important;
+  margin-top: 0;
+  margin-right: 1.25rem;
+  font-family: var(--ep-font-code);
+  line-height: 1.65rem;
+  opacity: 1;
 }
 
+.typora-sourceview-on #typora-source .CodeMirror-linenumber {
+  right: 0;
+  left: auto !important;
+  color: var(--ep-lineno);
+}
+
+/* 当前行：淡墨底色的圆角色带铺满整栏（含行号与左右内边距），行号
+   与色带左缘之间留出一到两rem。原生是 20% 灰色的直角色带，压在浅色
+   卡上过重 */
+.cm-s-typora-default .CodeMirror-activeline-background {
+  right: -4rem;
+  left: -4rem;
+  background: rgb(44 56 48 / 4%);
+  border-radius: var(--ep-radius-block);
+}
+
+/* 标题行：取正文字体并加粗（字重 700 来自 CodeMirror 的基础样式），
+   与阅读态的标题同一种字形与字重；字号随层级递减，色相沿用阅读态
+   各级标题的配色（一级亮绿、二级绿、三级青、四级紫、五级橙、六级
+   灰绿）。原生把一级、二级标题放大到 2rem 与 1.4rem，在源码行里过重 */
+.cm-s-typora-default .cm-header {
+  font-family: var(--ep-font-body);
+}
+
+.cm-s-typora-default .cm-header1:not(.cm-atom):not(.cm-s-inner) {
+  font-size: 1.5rem;
+  color: var(--ep-green-bright);
+}
+
+.cm-s-typora-default .cm-header2:not(.cm-atom):not(.cm-s-inner) {
+  font-size: 1.25rem;
+  color: var(--ep-green);
+}
+
+.cm-s-typora-default .cm-header3:not(.cm-atom):not(.cm-s-inner) {
+  font-size: 1.1rem;
+  color: var(--ep-teal);
+}
+
+.cm-s-typora-default .cm-header4:not(.cm-atom):not(.cm-s-inner) {
+  font-size: 1rem;
+  color: var(--ep-purple);
+}
+
+.cm-s-typora-default .cm-header5:not(.cm-atom):not(.cm-s-inner) {
+  font-size: 1rem;
+  color: var(--ep-orange);
+}
+
+.cm-s-typora-default .cm-header6:not(.cm-atom):not(.cm-s-inner) {
+  font-size: 1rem;
+  color: var(--ep-grey);
+}
+
+/* 行内代码取泡沫青，0.95rem，与阅读态的行内代码同色同号；HTML 注释
+   与行内代码共用这一类名，一并取泡沫青。围栏内没有语言标注的代码行
+   取正文字色，与代码块正文一致 */
 .cm-s-typora-default span.cm-comment {
-  color: var(--ep-comment);
+  color: var(--ep-foam-bright);
+  font-size: 0.95rem;
   font-style: normal;
+}
+
+/* 围栏代码里的 token 另带 cm-overlay 类，配色沿用代码块的语法色，
+   与阅读态的代码块同一套：注释取藕灰，字符串与数字各取代码色 */
+.cm-s-typora-default .cm-overlay.cm-comment {
+  color: var(--ep-comment-fence);
+}
+
+.cm-s-typora-default .cm-overlay.cm-string,
+.cm-s-typora-default .cm-overlay.cm-string-2 {
+  color: var(--ep-green);
+}
+
+.cm-s-typora-default .cm-overlay.cm-number,
+.cm-s-typora-default .cm-overlay.cm-atom {
+  color: var(--ep-orange);
+}
+
+.cm-s-typora-default .cm-overlay.cm-def {
+  color: var(--ep-foam);
+}
+
+.cm-s-typora-default .cm-overlay.cm-variable {
+  color: var(--ep-text);
+}
+
+.cm-s-typora-default .cm-overlay.cm-variable-2,
+.cm-s-typora-default .cm-overlay.cm-property {
+  color: var(--ep-foam-bright);
+}
+
+.cm-s-typora-default .cm-overlay.cm-keyword {
+  color: var(--ep-purple);
+}
+
+.cm-s-typora-default .cm-overlay.cm-operator {
+  color: var(--ep-grey);
+}
+
+.cm-s-typora-default .cm-overlay.cm-meta,
+.cm-s-typora-default .cm-overlay.cm-builtin,
+.cm-s-typora-default .cm-overlay.cm-qualifier {
+  color: var(--ep-yellow);
+}
+
+.cm-s-typora-default .cm-overlay.cm-tag {
+  color: var(--ep-red);
+}
+
+.cm-s-typora-default .cm-overlay.cm-attribute {
+  color: var(--ep-yellow);
+}
+
+.cm-s-typora-default .cm-overlay.cm-error {
+  color: var(--ep-red);
+}
+
+.cm-s-typora-default span.cm-code {
+  color: var(--ep-text);
+}
+
+/* 加粗取暖黄并加粗（字重 700 来自 CodeMirror 的基础样式）、删除线取
+   完成态的灰，与阅读态同一套强调 */
+.cm-s-typora-default span.cm-strong {
+  color: var(--ep-yellow);
+}
+
+.cm-s-typora-default span.cm-del {
+  color: var(--ep-task-done-text);
 }
 
 .cm-s-typora-default span.cm-string,
 .cm-s-typora-default span.cm-string-2 {
   color: var(--ep-green);
+}
+
+/* 围栏之外的字符串只有链接地址与 HTML 属性值，退到次级字色，与阅读态
+   链接地址的弱化一致；围栏内的代码字符串带 overlay 类，仍取字符串绿 */
+.cm-s-typora-default span.cm-string:not(.cm-overlay) {
+  color: var(--ep-text-secondary);
 }
 
 .cm-s-typora-default span.cm-number,
@@ -3172,20 +3397,70 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
   color: var(--ep-text);
 }
 
-.cm-s-typora-default span.cm-variable-2 {
-  color: var(--ep-foam);
+/* 列表行：Typora 把列表项的整行文字都标成 cm-variable-2。只给行首的
+   列表标记（另带 cm-block-start）取列表标记色，文字回到正文字色，与
+   阅读态的列表一致；列表里的行内代码保留泡沫青 */
+.cm-s-typora-default span.cm-variable-2:not(.cm-comment):not(.cm-block-start):not(.cm-overlay) {
+  color: inherit;
+}
+
+.cm-s-typora-default span.cm-block-start.cm-variable-2 {
+  color: var(--ep-marker-ul);
+}
+
+/* 围栏的起始行与结束行（三个反引号加语言名）同取围栏注释色、代码
+   字体与代码字号：起始行另带 cm-block-start，列表里的围栏两行都另带
+   cm-variable-2（列表项文字类），按类名取色会让首尾两行分开落到列表
+   标记色与行内代码的泡沫青两处。这里改按整行形状判定：CodeMirror 在
+   每行内容外包一层不带类名的 span，行内除前导空白标记外只有注释类
+   token 时，这一行就是围栏或 HTML 注释 */
+.cm-s-typora-default span.cm-comment.cm-block-start {
+  color: var(--ep-comment-fence);
+  font-size: 0.95rem;
+}
+
+.cm-s-typora-default .CodeMirror-line:has(span.cm-comment):not(:has(span[class*='cm-']:not(.cm-comment):not(.cm-startspace):not(.cm-tab):not([class*='cm-trailing-space']))) span.cm-comment {
+  color: var(--ep-comment-fence);
+  font-family: var(--ep-font-code);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+/* 前导空格标记：光标行里每个前导空格在所在字符格的正中画一枚圆点。
+   原生取 Consolas 的圆点字形并整体左移 0.1em，点偏在格子的左缘，末位
+   点紧贴首个字符。这里改由背景绘制，直径约 0.16em，在 1ch 宽的格子里
+   水平居中，竖向在格子的几何中线再下移 0.1em，落在小写字母的视觉中线
+   上，颜色取所在行的字色，只在光标行显形 */
+.cm-s-typora-default span.cm-startspace::after,
+.cm-s-typora-default .cm-starttab .cm-tab::after {
+  content: '';
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  font-family: var(--ep-font-code);
+  background: radial-gradient(circle 0.08em at 50% 50%, currentColor 85%, transparent 100%) 50% calc(50% + 0.1em) / 1ch 100% repeat-x;
+  opacity: 0;
+}
+
+.cm-s-typora-default .CodeMirror-activeline span.cm-startspace::after,
+.cm-s-typora-default .CodeMirror-activeline .cm-starttab .cm-tab::after {
+  opacity: 0.45;
 }
 
 .cm-s-typora-default span.cm-keyword {
   color: var(--ep-purple);
 }
 
+/* 标题与链接取绿：标题行另按层级分色（见上方标题行规则），链接文字
+   取身份绿且不带下划线，与阅读态的链接一致；链接地址退到次级字色 */
 .cm-s-typora-default span.cm-header {
   color: var(--ep-green);
 }
 
 .cm-s-typora-default span.cm-link {
-  color: var(--ep-green);
+  color: var(--ep-link);
+  text-decoration: none;
 }
 
 .cm-s-typora-default span.cm-url {
@@ -3204,22 +3479,34 @@ body:has(#write sup.md-footnote:hover) .md-f-tooltip.code-tooltip,
   color: var(--ep-grey);
 }
 
+/* 未被上方规则接管的 token 类各有归属，不取 Typora 的默认色：
+   内建函数、限定符与 HTML 属性名取黄，未勾选的任务方括号与 meta 取
+   次级字色，已勾选的任务方括号取完成态的灰，分隔线与括号取灰绿，
+   错误取红 */
+.cm-s-typora-default span.cm-meta {
+  color: var(--ep-text-secondary);
+}
+
+.cm-s-typora-default span.cm-builtin,
+.cm-s-typora-default span.cm-qualifier,
+.cm-s-typora-default span.cm-attribute {
+  color: var(--ep-yellow);
+}
+
+.cm-s-typora-default span.cm-property {
+  color: var(--ep-task-done-ink);
+}
+
+.cm-s-typora-default span.cm-hr,
+.cm-s-typora-default span.cm-bracket {
+  color: var(--ep-grey);
+}
+
+.cm-s-typora-default span.cm-error {
+  color: var(--ep-red);
+}
+
 .typora-sourceview-on #toggle-sourceview-btn {
-  background: transparent;
-}
-
-/* 源代码模式：原生 #typora-source 为 fixed 全屏层，底色承袭正文卡，
-   整层盖掉卡片圆角与四周窗缝；改为透空，CodeMirror 与行号槽同步
-   透底，源码态完整呈现正文卡框 */
-.typora-sourceview-on #typora-source {
-  background: transparent;
-}
-
-.typora-sourceview-on #typora-source .CodeMirror {
-  background: transparent;
-}
-
-.typora-sourceview-on #typora-source .CodeMirror-gutters {
   background: transparent;
 }
 
@@ -3902,15 +4189,149 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)) #typora-sidebar-resizer 
   transition: color var(--ep-speed) var(--ep-ease);
 }
 
+/* 行悬停时箭头与文件夹图标同步提亮 */
+.file-library-node:hover > .file-node-content .file-node-open-state {
+  color: var(--ep-green-bright) !important;
+}
+
 .file-library-node:hover .file-node-icon,
 .file-library-node.active .file-node-icon,
 .file-tree-node.active .file-node-icon {
   color: var(--ep-green-bright) !important;
 }
 
-.file-node-open-state .fa-caret-right,
-.file-node-open-state .fa-caret-down {
-  color: var(--ep-green) !important;
+/* 折叠箭头：16px 箭头列里画一枚小尺寸的圆角实心箭头（约 5.3px 宽、
+   6.5px 高，四角圆角），以 SVG 蒙版绘制、颜色取 currentColor。折叠时
+   顶点朝右，按三角形的重心居中：外接框中心比列中线略偏右，这是三角形
+   的视觉校正。展开把同一图形绕重心转 90 度，顶点朝下，左右对称；
+   两种状态都居中，切换时重心不移动。
+   只在带下级的文件夹行出现，文件行的箭头列留空占位，文件图标因此与
+   文件夹图标对齐。原生用两枚实心小三角排在 8px 槽位里，展开态还带
+   -4px 左外边距探出槽位，被行内容的裁剪区裁掉一半；这里隐藏两枚
+   三角字形，槽位加宽到 16px 并改由伪元素绘制 */
+#file-library-tree .file-node-open-state {
+  position: relative;
+  width: 16px;
+  min-width: 0;
+}
+
+#file-library-tree .file-node-open-state > .fa {
+  display: none;
+}
+
+#file-library-tree :is(.file-node-expanded, .file-node-collapsed) > .file-node-content .file-node-open-state::before {
+  --ep-icon-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 13'%3E%3Cpath d='M2.4 2.6 8.3 6.5 2.4 10.4Z' fill='black' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+  content: '';
+  position: absolute;
+  top: 6.84px;
+  left: 5.2px;
+  width: 6.4px;
+  height: 8.32px;
+  background-color: currentColor;
+  -webkit-mask: var(--ep-icon-caret) center / contain no-repeat;
+  mask: var(--ep-icon-caret) center / contain no-repeat;
+  transform: rotate(0deg);
+  transform-origin: 2.8px 4.16px;
+  transition: transform var(--ep-speed) var(--ep-ease-out);
+}
+
+#file-library-tree .file-node-expanded > .file-node-content .file-node-open-state::before {
+  transform: rotate(90deg);
+}
+
+/* 图标槽位：文件夹与各类型文件图标同占 16px 宽的槽位并在槽内居中，
+   图标列的中线在所有行上一致，标题起点对齐。原生按字形自身宽度排布，
+   文件夹行比文件行的标题右移约 1px。根目录行没有箭头列，补 8px 左
+   内边距：根的图标比下一层的图标靠左 16px，仍读作高出一层 */
+#file-library-tree .file-node-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+}
+
+#file-library-tree .file-node-root > .file-node-content {
+  padding-left: 8px;
+}
+
+/* 文件图标按类型区分：Typora 给所有文件同一枚带横线的文档图标。
+   行节点带完整路径 data-path，按后缀匹配（大小写不敏感），字形取
+   Typora 自带的 Font Awesome 4.1 轮廓文件家族，与文件夹图标同一套
+   线宽：文本带横线、源码与配置带尖括号、图片带山形、压缩包带拉链，
+   音频、视频、PDF 与 Office 文档各带品类标记；未列出的类型是空白页。
+   颜色仍统一主题绿，悬停与当前文件提亮 */
+#file-library-tree .file-library-file-node > .file-node-content > .file-node-icon::before {
+  content: '\f016';
+}
+
+#file-library-tree :is([data-path$='.txt' i], [data-path$='.text' i], [data-path$='.log' i], [data-path$='.tex' i],
+    [data-path$='.org' i], [data-path$='.rst' i], [data-path$='.adoc' i]) > .file-node-content > .file-node-icon::before {
+  content: '\f0f6';
+}
+
+#file-library-tree :is([data-path$='.json' i], [data-path$='.js' i], [data-path$='.mjs' i], [data-path$='.cjs' i],
+    [data-path$='.ts' i], [data-path$='.tsx' i], [data-path$='.jsx' i], [data-path$='.py' i], [data-path$='.rb' i],
+    [data-path$='.go' i], [data-path$='.rs' i], [data-path$='.java' i], [data-path$='.c' i], [data-path$='.h' i],
+    [data-path$='.cpp' i], [data-path$='.hpp' i], [data-path$='.cc' i], [data-path$='.cs' i], [data-path$='.swift' i],
+    [data-path$='.kt' i], [data-path$='.php' i], [data-path$='.sh' i], [data-path$='.bash' i], [data-path$='.zsh' i],
+    [data-path$='.fish' i], [data-path$='.ps1' i], [data-path$='.psm1' i], [data-path$='.bat' i], [data-path$='.cmd' i],
+    [data-path$='.lua' i], [data-path$='.pl' i], [data-path$='.sql' i], [data-path$='.html' i], [data-path$='.htm' i],
+    [data-path$='.xml' i], [data-path$='.css' i], [data-path$='.scss' i], [data-path$='.sass' i], [data-path$='.less' i],
+    [data-path$='.yml' i], [data-path$='.yaml' i], [data-path$='.toml' i], [data-path$='.ini' i], [data-path$='.conf' i],
+    [data-path$='.cfg' i], [data-path$='.vue' i], [data-path$='.dart' i]) > .file-node-content > .file-node-icon::before {
+  content: '\f1c9';
+}
+
+#file-library-tree :is([data-path$='.png' i], [data-path$='.jpg' i], [data-path$='.jpeg' i], [data-path$='.gif' i],
+    [data-path$='.bmp' i], [data-path$='.webp' i], [data-path$='.svg' i], [data-path$='.ico' i], [data-path$='.avif' i],
+    [data-path$='.heic' i], [data-path$='.tif' i], [data-path$='.tiff' i]) > .file-node-content > .file-node-icon::before {
+  content: '\f1c5';
+}
+
+#file-library-tree :is([data-path$='.zip' i], [data-path$='.rar' i], [data-path$='.7z' i], [data-path$='.tar' i],
+    [data-path$='.gz' i], [data-path$='.tgz' i], [data-path$='.bz2' i], [data-path$='.xz' i]) > .file-node-content > .file-node-icon::before {
+  content: '\f1c6';
+}
+
+#file-library-tree :is([data-path$='.mp3' i], [data-path$='.wav' i], [data-path$='.flac' i], [data-path$='.ogg' i],
+    [data-path$='.m4a' i], [data-path$='.aac' i], [data-path$='.wma' i], [data-path$='.opus' i]) > .file-node-content > .file-node-icon::before {
+  content: '\f1c7';
+}
+
+#file-library-tree :is([data-path$='.mp4' i], [data-path$='.mkv' i], [data-path$='.mov' i], [data-path$='.avi' i],
+    [data-path$='.webm' i], [data-path$='.wmv' i], [data-path$='.flv' i], [data-path$='.m4v' i]) > .file-node-content > .file-node-icon::before {
+  content: '\f1c8';
+}
+
+#file-library-tree [data-path$='.pdf' i] > .file-node-content > .file-node-icon::before {
+  content: '\f1c1';
+}
+
+#file-library-tree :is([data-path$='.doc' i], [data-path$='.docx' i], [data-path$='.rtf' i], [data-path$='.odt' i]) > .file-node-content > .file-node-icon::before {
+  content: '\f1c2';
+}
+
+#file-library-tree :is([data-path$='.xls' i], [data-path$='.xlsx' i], [data-path$='.csv' i], [data-path$='.ods' i]) > .file-node-content > .file-node-icon::before {
+  content: '\f1c3';
+}
+
+#file-library-tree :is([data-path$='.ppt' i], [data-path$='.pptx' i], [data-path$='.odp' i]) > .file-node-content > .file-node-icon::before {
+  content: '\f1c4';
+}
+
+/* Markdown 文件取 Markdown 标志（圆角框内的 M 与下箭头，图形来自
+   dcurtis/markdown-mark，CC0 公有领域）。横幅形的标志没有对应的
+   Font Awesome 字形，以 SVG 蒙版绘制：宽 14px、高宽比 13 比 8，在槽位
+   内居中，颜色取 currentColor，悬停与当前文件提亮与其余图标一致 */
+#file-library-tree :is([data-path$='.md' i], [data-path$='.markdown' i], [data-path$='.mdown' i], [data-path$='.mkd' i],
+    [data-path$='.mdx' i], [data-path$='.rmd' i]) > .file-node-content > .file-node-icon::before {
+  --ep-icon-markdown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 208 128'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='m15 10c-2.7614 0-5 2.2386-5 5v98c0 2.761 2.2386 5 5 5h178c2.761 0 5-2.239 5-5v-98c0-2.7614-2.239-5-5-5zm-15 5c0-8.28427 6.71573-15 15-15h178c8.284 0 15 6.71573 15 15v98c0 8.284-6.716 15-15 15h-178c-8.28427 0-15-6.716-15-15z'/%3E%3Cpath d='m30 98v-68h20l20 25 20-25h20v68h-20v-39l-20 25-20-25v39zm125 0-30-33h20v-35h20v35h20z'/%3E%3C/svg%3E");
+  content: '';
+  width: 14px;
+  aspect-ratio: 13 / 8;
+  background-color: currentColor;
+  -webkit-mask: var(--ep-icon-markdown) center / contain no-repeat;
+  mask: var(--ep-icon-markdown) center / contain no-repeat;
 }
 
 /* 文件树重命名：输入框原地替换标题文字。行内容保持原生块级排版，
@@ -5439,7 +5860,8 @@ li.outline-item-wrapper > .outline-item.blink-area {
 }
 
 /* --------------------------------------------------------------------------
-   界面：底部状态栏（页脚行入正文卡，常驻隐藏，悬停浮现）
+   界面：底部状态栏（页脚行入正文卡，常驻隐藏，悬停浮现，触发区下探到
+   卡片底边框）
    与目录栏工具行同线：目录卡底 7px、正文卡底 8px，缩放后下缘重合
    -------------------------------------------------------------------------- */
 
@@ -5458,6 +5880,18 @@ footer.ty-footer {
 
 .typora-node.pin-outline:not(.megamenu-opened):not(.typora-sourceview-on) footer.ty-footer {
   left: calc(var(--sidebar-width) + 16px) !important;
+}
+
+/* 悬停触发区向卡外下探 8px：页脚行的下缘与卡片下缘重合，伪元素铺在
+   它下面，从卡片底边框一直到窗口底缘。指针停在正文卡底边框与卡下
+   窗缝上时，页脚行同样浮现；这一带没有任何其他控件 */
+footer.ty-footer::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 8px;
 }
 
 /* 偏好设置覆盖层打开时，正文页脚的幽灵行不参与显示 */
@@ -6627,6 +7061,225 @@ footer.ty-footer .footer-item:active {
   margin-top: 2px;
   color: var(--ep-text-faint);
   font-size: 12px;
+}
+
+/* 菜单页「主题」卡片：五列竖版卡片（每张 180px 宽），窗口收窄时依次
+   降到四列、三列，网格靠左与标题对齐，不铺满页面。卡体是一页缩略
+   预览加底部名称条：预览页按 0.64 缩放后整幅放进卡片，四角由卡体圆角
+   裁切；名称条只写主题名（文件名去掉扩展名）。悬停时卡片上浮、预览
+   微放大、四角伸出绿色角标、名称提亮；按压时回落微缩 */
+#theme-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 180px);
+  gap: 24px 20px;
+  max-width: none;
+  margin-top: 22px;
+}
+
+@media (max-width: 1240px) {
+  #theme-preview-grid {
+    grid-template-columns: repeat(4, 180px);
+  }
+}
+
+@media (max-width: 1040px) {
+  #theme-preview-grid {
+    grid-template-columns: repeat(3, 180px);
+  }
+}
+
+/* 卡体：上层浮面，1px 描边与两级落影；上浮量与缩放写入变量，这里只
+   合成变换 */
+#theme-preview-grid .theme-preview-div {
+  --ep-card-check: none;
+  --ep-card-lift: 0px;
+  --ep-card-scale: 1;
+  position: relative;
+  display: block;
+  width: 180px;
+  height: 268px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ep-text-secondary);
+  background: var(--ep-bg-popover);
+  border: 1px solid var(--ep-line-2);
+  border-radius: var(--ep-radius-block);
+  box-shadow: 0 1px 2px rgb(44 56 48 / 10%),
+    inset 0 1px 0 #fff;
+  cursor: pointer;
+  transform: translate3d(0, var(--ep-card-lift), 0) scale(var(--ep-card-scale));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s var(--ep-ease),
+    border-color 0.24s var(--ep-ease);
+}
+
+/* 预览：先按 281.25px 宽排版，再整体缩放 0.64，落到卡片上正好 180px
+   宽，预览页整行宽度（400px 版心按 0.7 缩放为 280px）完整可见；高度
+   按同一比例取 372px，上缘对齐，下方由名称条接住。原生给 iframe 的
+   宽度上限（100%）在这里解除 */
+#theme-preview-grid .theme-preview-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 281.25px;
+  max-width: none;
+  height: 372px;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  background: #fff;
+  transform: scale(0.64);
+  transform-origin: 0 0;
+  transition: transform 0.5s var(--ep-ease-out);
+}
+
+/* 四角角标：八段 1.5px 线段各贴一角，平时长度为 0，悬停时自角端伸出
+   到 14px；外描一层暗晕，落在浅色与深色预览上都可辨 */
+#theme-preview-grid .theme-preview-div::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  bottom: 5px;
+  left: 5px;
+  background-image: linear-gradient(var(--ep-green-bright), var(--ep-green-bright)),
+    linear-gradient(var(--ep-green-bright), var(--ep-green-bright)),
+    linear-gradient(var(--ep-green-bright), var(--ep-green-bright)),
+    linear-gradient(var(--ep-green-bright), var(--ep-green-bright)),
+    linear-gradient(var(--ep-green-bright), var(--ep-green-bright)),
+    linear-gradient(var(--ep-green-bright), var(--ep-green-bright)),
+    linear-gradient(var(--ep-green-bright), var(--ep-green-bright)),
+    linear-gradient(var(--ep-green-bright), var(--ep-green-bright));
+  background-position: 0 0,
+    0 0,
+    100% 0,
+    100% 0,
+    100% 100%,
+    100% 100%,
+    0 100%,
+    0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0;
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 70%));
+  pointer-events: none;
+  transition: background-size 0.32s var(--ep-ease-out);
+}
+
+/* 名称条：等宽字体 12px，名称用遮罩去掉末尾 4 个字符（.css） */
+#theme-preview-grid .theme-preview-div::after {
+  content: attr(data-theme);
+  position: absolute;
+  bottom: 8px;
+  left: 13px;
+  width: max-content;
+  max-width: 154px;
+  padding-left: 0;
+  overflow: hidden;
+  color: var(--ep-text-secondary);
+  font-family: var(--ep-font-code);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 12px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  background: var(--ep-card-check) 0 center / 12px 12px no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 4ch), transparent calc(100% - 4ch));
+  mask-image: linear-gradient(90deg, #000 calc(100% - 4ch), transparent calc(100% - 4ch));
+  transition: color 0.2s var(--ep-ease);
+}
+
+/* 原生的勾选圆图标由名称条前的绿色勾取代 */
+#theme-preview-grid .theme-preview-div > .fa {
+  display: none;
+}
+
+/* 悬停：卡片上浮 4px，预览放大 2%，描边与外圈染绿，角标伸出，名称
+   提亮到正文字色 */
+#theme-preview-grid .theme-preview-div:hover {
+  --ep-card-lift: -4px;
+  border-color: rgb(119 145 79 / 45%);
+  box-shadow: 0 18px 30px -16px rgb(44 56 48 / 35%),
+    0 0 0 1px rgb(119 145 79 / 16%),
+    0 0 26px -8px rgb(119 145 79 / 22%),
+    inset 0 1px 0 #fff;
+}
+
+#theme-preview-grid .theme-preview-div:hover .theme-preview-content {
+  transform: scale(0.6528);
+}
+
+#theme-preview-grid .theme-preview-div:hover::before {
+  background-size: 14px 1.5px,
+    1.5px 14px,
+    14px 1.5px,
+    1.5px 14px,
+    14px 1.5px,
+    1.5px 14px,
+    14px 1.5px,
+    1.5px 14px;
+}
+
+#theme-preview-grid .theme-preview-div:hover::after {
+  color: var(--ep-text);
+}
+
+/* 选中态：描边常绿，名称前带绿色勾并取亮绿 */
+#theme-preview-grid .theme-preview-div.active {
+  --ep-card-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%234b602e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3l2.6 2.6 6-6.2'/%3E%3C/svg%3E");
+  border-color: rgb(119 145 79 / 60%);
+  box-shadow: 0 0 0 1px rgb(119 145 79 / 24%),
+    0 1px 2px rgb(44 56 48 / 10%);
+}
+
+#theme-preview-grid .theme-preview-div.active::after {
+  padding-left: 18px;
+  color: var(--ep-green-bright);
+}
+
+/* 选中卡片悬停：保留绿描边与绿勾，落影随悬停加深 */
+#theme-preview-grid .theme-preview-div.active:hover {
+  border-color: rgb(119 145 79 / 70%);
+  box-shadow: 0 18px 30px -16px rgb(44 56 48 / 35%),
+    0 0 0 1px rgb(119 145 79 / 24%),
+    0 0 26px -8px rgb(119 145 79 / 26%),
+    inset 0 1px 0 #fff;
+}
+
+/* 按压：落回原位并微缩，落影收拢 */
+#theme-preview-grid .theme-preview-div:active {
+  --ep-card-lift: 0px !important;
+  --ep-card-scale: 0.98 !important;
+  border-color: rgb(119 145 79 / 70%);
+  box-shadow: 0 8px 14px -10px rgb(44 56 48 / 35%),
+    0 0 0 1px rgb(119 145 79 / 26%);
+  transition-duration: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #theme-preview-grid .theme-preview-div,
+  #theme-preview-grid .theme-preview-content,
+  #theme-preview-grid .theme-preview-div::before {
+    transition: none;
+    transform: none;
+  }
+
+  #theme-preview-grid .theme-preview-content {
+    transform: scale(0.64);
+  }
+}
+
+/* 「打开主题文件夹」与上方卡片网格留出 44px */
+#open-theme-folder-btn {
+  margin-top: 44px;
 }
 
 /* 菜单页内的输入框：底色、描边与聚焦态同查找类输入框的共用配方，
