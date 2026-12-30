@@ -9886,7 +9886,10 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 /* 下拉框：值文字居中，按内容定宽并以 184px 为最小宽度；
    左右各 40px 留白，箭头距右 14px，中心低于字段中心约 6px；
    底面为平面描边式：popover 底配 13% 白细线，不带投影与
-   内高光，与深色卡的描边分层语言一致 */
+   内高光，与深色卡的描边分层语言一致。
+   外观先收敛为 none：不识别 base-select 的旧内核据此摘掉原生
+   箭头，不再与主题的自绘箭头叠成两枚按钮；识别 base-select 的
+   内核由下方规则接管，仍走可定制下拉 */
 .ty-preferences select {
   position: relative;
   display: flex;
@@ -9898,6 +9901,8 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
   height: 38px;
   min-height: 38px;
   padding: 0 40px;
+  -webkit-appearance: none;
+  appearance: none;
   color-scheme: dark;
   color: var(--ep-text);
   font-size: 17px;
@@ -10045,6 +10050,22 @@ body:has(#plugin-window-tab:not(.plugin-common-hidden)):not(.megamenu-opened).on
 .ty-preferences select,
 .ty-preferences select::picker(select) {
   appearance: base-select;
+}
+
+/* 旧内核没有 base-select：下拉按最宽选项定宽，比当前值宽出
+   一截，一组控件失去「贴着当前值」的设计比例；这里收住上限并
+   让超长值省略，展开列表仍走原生弹出，选择不受影响。组内各
+   下拉规则带着更高的特异性定过 max-width，故用 !important 压过；
+   导出页叠在文本框上的模式下拉保持铺满，不随此上限收窄 */
+@supports not selector(::picker(select)) {
+  .ty-preferences select {
+    max-width: min(280px, 100%) !important;
+    text-overflow: ellipsis;
+  }
+
+  .ty-preferences .export-config .text-input select {
+    max-width: 100% !important;
+  }
 }
 
 .ty-preferences select::picker-icon {
